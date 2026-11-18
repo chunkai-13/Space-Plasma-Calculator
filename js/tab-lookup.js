@@ -389,7 +389,9 @@ class LookupTabController {
       this.convResultDisplay.textContent = `${res.formattedValue} ${res.toUnit.id}`;
     }
     if (this.convFactorDisplay) {
-      const convMultText = I18N[this.app.currentLang].conversionMultiplierText;
+      const isZh = (this.app ? this.app.currentLang : "zh") === "zh";
+      const dict = (typeof I18N !== "undefined" && I18N[isZh ? "zh" : "en"]) || {};
+      const convMultText = dict.conversionMultiplierText || (isZh ? "換算倍率:" : "Factor:");
       this.convFactorDisplay.innerHTML = `1 ${res.fromUnit.id} = <strong>${res.formattedFactor}</strong> ${res.toUnit.id} (${convMultText} ${res.formattedFactor})`;
     }
   }

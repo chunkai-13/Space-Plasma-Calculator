@@ -169,6 +169,7 @@ class CalculatorFormatter {
       return {
         hasError: false,
         isKnown: true,
+        matchedQuantity,
         quantityNameZh: matchedQuantity.nameZh,
         quantityNameEn: matchedQuantity.nameEn,
         value: displayVal,

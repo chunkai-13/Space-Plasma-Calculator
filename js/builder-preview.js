@@ -221,6 +221,10 @@ class BuilderPreviewUI {
     }
 
     if (!this.dimStatusBadge) return;
+    if (this.app && this.app.modernUI) {
+      this.app.modernUI.updateDimensionBadge();
+      return;
+    }
 
     try {
       if (this.calculator.tokens.length === 0) {
@@ -252,7 +256,10 @@ class BuilderPreviewUI {
         }
       } else {
         this.dimStatusBadge.className = "dim-status-badge";
-        this.dimStatusBadge.textContent = I18N[this.app.currentLang].dimConsistent;
+        const qName = (res && (res.quantityNameZh || res.quantityNameEn))
+          ? (isZh ? res.quantityNameZh : (res.quantityNameEn || res.quantityNameZh))
+          : (res && res.matchedQuantity ? (isZh ? res.matchedQuantity.nameZh : res.matchedQuantity.nameEn) : (isZh ? "無因次純量" : "Dimensionless"));
+        this.dimStatusBadge.textContent = isZh ? `✓ 因次平衡：[${qName}]` : `✓ Balanced: [${qName}]`;
         if (this.mismatchWarningCard) this.mismatchWarningCard.style.display = "none";
       }
     } catch (e) {

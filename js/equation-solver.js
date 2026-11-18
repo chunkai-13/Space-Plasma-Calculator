@@ -241,16 +241,18 @@ class EquationSolver {
       const baseUnitStr = this.cleanUnit(rawBaseUnit);
       const baseSystem = this.detectUnitSystem(baseUnitStr, isZh);
 
+      const enrichedAltUnits = out.altUnits ? out.altUnits.map(a => {
+        const lbl = this.cleanUnit(isZh ? (a.labelZh || a.label) : (a.labelEn || a.label));
+        return {
+          ...a,
+          label: lbl,
+          system: a.system || this.detectUnitSystem(lbl, isZh)
+        };
+      }) : undefined;
+
       const allUnits = [{ label: baseUnitStr, value: out.value, isBase: true, system: baseSystem }];
-      if (out.altUnits) {
-        allUnits.push(...out.altUnits.map(a => {
-          const lbl = this.cleanUnit(isZh ? (a.labelZh || a.label) : (a.labelEn || a.label));
-          return {
-            label: lbl,
-            value: a.value,
-            system: this.detectUnitSystem(lbl, isZh)
-          };
-        }));
+      if (enrichedAltUnits) {
+        allUnits.push(...enrichedAltUnits);
       }
 
       const meterType = this.resolveMeterType(out);
@@ -258,6 +260,7 @@ class EquationSolver {
 
       return {
         ...out,
+        altUnits: enrichedAltUnits,
         outIndex: outIdx,
         baseUnitStr,
         baseSystem,

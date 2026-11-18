@@ -99,6 +99,17 @@ var legacyRes = legacyCalc.compute();
 assert(legacyRes.hasError === false, "Legacy compute() 應委派成功");
 print("[✓] Test 8: 向後相容層 PlasmaCustomCalculator 驗證通過");
 
+// Test 9: 物理因次不相容 (DIMENSION_MISMATCH) 非阻塞結構化警告
+engine.clear();
+engine.insertQty({ quantityId: "magnetic_field", unitId: "nT", numberValue: 20 });
+engine.insertOp("+");
+engine.insertQty({ quantityId: "velocity", unitId: "km_per_s", numberValue: 400 });
+var mismatchRes = engine.evaluate("Space");
+assert(mismatchRes.hasError === true, "因次不匹配時 hasError 應為 true");
+assert(mismatchRes.errorType === "DIMENSION_MISMATCH", "錯誤類型應為 DIMENSION_MISMATCH");
+assert(mismatchRes.mismatchDetails.length > 0, "應產出因次不符說明細節");
+print("[✓] Test 9: 因次不相容非阻塞結構化警告通過");
+
 print("==================================================");
-print(" ALL 8 TESTS PASSED PERFECLY!");
+print(" ALL 9 TESTS PASSED PERFECTLY!");
 print("==================================================");

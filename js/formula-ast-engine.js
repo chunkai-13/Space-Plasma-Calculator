@@ -408,14 +408,40 @@ class FormulaASTEngine extends CalculatorCore {
       this.notify();
       return CalculatorFormatter.formatResult(this.lastResult, system);
     } catch (err) {
-      this.lastResult = {
-        hasError: true,
-        errorType: "EVALUATION_ERROR",
-        message: err.message,
-        groups: []
-      };
+      if (err.message === "DIMENSION_MISMATCH" && err.mismatches) {
+        const isZh = (typeof AppStateStore !== "undefined" ? AppStateStore.get("lang") : "zh") === "zh";
+        const mismatchDetails = err.mismatches.map(m => {
+          const t1 = m.firstTermQty ? (isZh ? m.firstTermQty.nameZh : m.firstTermQty.nameEn) : m.firstTermDimStr;
+          const t2 = m.currentTermQty ? (isZh ? m.currentTermQty.nameZh : m.currentTermQty.nameEn) : m.currentDimStr;
+          return isZh
+            ? `第 ${m.groupIndex + 1} 項 (${m.currentExpression}，因次 ${t2}) 與第 1 項 (${t1}) 因次不相容`
+            : `Term #${m.groupIndex + 1} (${m.currentExpression}, dim ${t2}) is incompatible with Term #1 (${t1})`;
+        });
+        this.lastResult = {
+          hasError: true,
+          errorType: "DIMENSION_MISMATCH",
+          warningTitleZh: "物理因次不相容警告",
+          warningTitleEn: "Dimension Mismatch Warning",
+          mismatchDetails,
+          adviceZh: "在物理學中，不同因次的物理量（例如壓力與速度）無法直接相加或相減。請檢查算式中的各項因次或調整常數與運算元。",
+          adviceEn: "In physics, quantities with different dimensions cannot be added or subtracted. Please check your terms or conversion factors.",
+          groups: []
+        };
+      } else {
+        this.lastResult = {
+          hasError: true,
+          errorType: "EVALUATION_ERROR",
+          message: err.message,
+          warningTitleZh: "運算評估異常",
+          warningTitleEn: "Evaluation Error",
+          mismatchDetails: [err.message],
+          adviceZh: "請檢查公式結構是否有未成對括號或不合法的符號組合。",
+          adviceEn: "Please check your formula syntax and bracket balance.",
+          groups: []
+        };
+      }
       this.notify();
-      throw err;
+      return CalculatorFormatter.formatResult(this.lastResult, system);
     }
   }
 }

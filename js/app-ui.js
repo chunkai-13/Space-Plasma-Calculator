@@ -345,7 +345,9 @@ class ModernUIController {
         }
       } else {
         badge.className = "dim-status-badge dim-badge-modern valid";
-        const qName = res && res.matchedQuantity ? (isZh ? res.matchedQuantity.nameZh : res.matchedQuantity.nameEn) : (isZh ? "無因次純量" : "Dimensionless");
+        const qName = (res && (res.quantityNameZh || res.quantityNameEn))
+          ? (isZh ? res.quantityNameZh : (res.quantityNameEn || res.quantityNameZh))
+          : (res && res.matchedQuantity ? (isZh ? res.matchedQuantity.nameZh : res.matchedQuantity.nameEn) : (isZh ? "無因次純量" : "Dimensionless"));
         badge.textContent = isZh ? `✓ 因次平衡：[${qName}]` : `✓ Balanced: [${qName}]`;
         if (warningCard) warningCard.style.display = "none";
       }

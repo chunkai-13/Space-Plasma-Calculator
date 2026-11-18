@@ -220,7 +220,7 @@ class EquationsTabController {
       const fmtVal = this.formatNum(out.value);
       const copyLatex = `${this.formatLatexNum(out.value)}\\text{ ${baseUnit}}`;
 
-      const altHtml = (out.altUnits && out.altUnits.length > 0) ? `<div class="eq-alt-units" id="eq-alt-units-${outIdx}">${out.altUnits.map(a => `<span>= <strong>${this.formatNum(a.value)}</strong> ${a.label} <span class="unit-sys-tag">[${a.system}]</span></span>`).join(" ")}</div>` : "";
+      const altHtml = (out.altUnits && out.altUnits.length > 0) ? `<div class="eq-alt-units" id="eq-alt-units-${outIdx}">${out.altUnits.map(a => `<span>= <strong>${this.formatNum(a.value)}</strong> ${a.label}${a.system ? ` <span class="unit-sys-tag">[${a.system}]</span>` : ""}</span>`).join(" ")}</div>` : "";
       const meterHtml = (typeof ModernUIController !== "undefined" && out.meterType) ? ModernUIController.renderContextMeter(out.value, out.meterType, out.unit || "", isZh) : "";
       const baseSysTag = out.baseSystem ? ` <span class="unit-sys-badge">[${out.baseSystem}]</span>` : "";
 

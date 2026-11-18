@@ -160,7 +160,8 @@ const I18N = {
     converterTitle: "即時單位換算器",
     fromLabel: "來源數值與單位：",
     toLabel: "目標單位：",
-    calcConvert: "換算結果："
+    calcConvert: "換算結果：",
+    conversionMultiplierText: "換算倍率:"
   },
   en: {
     appTitle: "Space Plasma Physics Calculator & Units Manual",
@@ -319,7 +320,8 @@ const I18N = {
     converterTitle: "Instant Unit Converter",
     fromLabel: "Source Value & Unit:",
     toLabel: "Target Unit:",
-    calcConvert: "Conversion Result:"
+    calcConvert: "Conversion Result:",
+    conversionMultiplierText: "Factor:"
   }
 };
 

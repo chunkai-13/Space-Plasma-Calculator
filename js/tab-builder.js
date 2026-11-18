@@ -21,7 +21,6 @@ class BuilderTabController {
     if (typeof AppStateStore !== "undefined") {
       AppStateStore.subscribeKey("lang", () => {
         this.render();
-        if (this.previewUI) this.previewUI.updateEquationPreview();
       });
     }
   }
@@ -67,11 +66,17 @@ class BuilderTabController {
     if (this.btnEqual) {
       this.btnEqual.addEventListener("click", () => {
         try {
-          const dict = (typeof I18N !== "undefined" && I18N[this.app.currentLang]) || (typeof window !== "undefined" && window.dict) || {};
           const res = this.calculator.compute();
           this.renderResultBox(res);
         } catch (err) {
-          alert(err.message);
+          this.renderResultBox({
+            hasError: true,
+            warningTitleZh: "運算評估異常",
+            warningTitleEn: "Evaluation Error",
+            mismatchDetails: [err.message],
+            adviceZh: "請檢查算式結構是否有未閉合括號或非法組合。",
+            adviceEn: "Please check your formula syntax and bracket balance."
+          });
         }
       });
     }
@@ -184,6 +189,13 @@ class BuilderTabController {
   updateHistoryButtons() {
     if (this.btnUndo) this.btnUndo.disabled = !this.calculator.canUndo();
     if (this.btnRedo) this.btnRedo.disabled = !this.calculator.canRedo();
+  }
+
+  render() {
+    this.renderTermsList();
+    if (this.previewUI) {
+      this.previewUI.updateEquationPreview();
+    }
   }
 
   renderResultBox(res) {

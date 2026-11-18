@@ -299,8 +299,19 @@ class SpacePlasmaApp {
     if (btnEqual) {
       btnEqual.addEventListener("click", () => {
         if (this.builderTab) {
-          const res = this.calculator.compute();
-          this.builderTab.renderResultBox(res);
+          try {
+            const res = this.calculator.compute();
+            this.builderTab.renderResultBox(res);
+          } catch (err) {
+            this.builderTab.renderResultBox({
+              hasError: true,
+              warningTitleZh: "運算評估異常",
+              warningTitleEn: "Evaluation Error",
+              mismatchDetails: [err.message],
+              adviceZh: "請檢查算式結構是否有未閉合括號或非法組合。",
+              adviceEn: "Please check your formula syntax and bracket balance."
+            });
+          }
           if (this.modernUI) {
             this.modernUI.updateDimensionBadge();
           }
