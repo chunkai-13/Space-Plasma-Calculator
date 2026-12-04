@@ -41,3 +41,7 @@ token.txt
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Stitch 本機設計匯出快照與視覺原型 (21 MB，僅保留根目錄 DESIGN.md)
+.stitch/
+

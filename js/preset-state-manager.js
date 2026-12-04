@@ -284,6 +284,10 @@ class PresetStateManager {
         this.btnReset.classList.add("btn-reset-pulse");
       }
     }
+
+    if (this.app?.equationsTab?.updateMobileSummary) {
+      this.app.equationsTab.updateMobileSummary();
+    }
   }
 
   /**

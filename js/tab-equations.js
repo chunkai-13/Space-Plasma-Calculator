@@ -7,6 +7,7 @@ class EquationsTabController {
   constructor(app) {
     this.app = app;
     this.selectedEquation = typeof EQUATIONS_DATABASE !== "undefined" ? EQUATIONS_DATABASE[0] : null;
+    this.isMobileAccordionOpen = false;
     this.initDOM();
     this.bindEvents();
     if (typeof AppStateStore !== "undefined") {
@@ -21,7 +22,14 @@ class EquationsTabController {
       ["eqSearch", "eq-search-input"], ["btnClearSearch", "btn-clear-eq-search"],
       ["searchFeedback", "eq-search-feedback"], ["eqInputsContainer", "eq-inputs-container"],
       ["btnComputeEq", "btn-compute-eq"], ["eqResultBox", "eq-result-box"],
-      ["formulaEl", "eq-formula-display"], ["descEl", "eq-desc-display"]
+      ["formulaEl", "eq-formula-display"], ["descEl", "eq-desc-display"],
+      ["activeTitleEl", "eq-active-title"], ["activeCatBadgeEl", "eq-active-cat-badge"],
+      ["liveStatusPillEl", "eq-live-status-pill"],
+      ["controlPanelEl", "presets-control-panel"], ["accordionToggleEl", "presets-accordion-toggle"],
+      ["accordionActionLabelEl", "presets-accordion-action-label"], ["summaryDotEl", "presets-summary-dot"],
+      ["summaryTextEl", "presets-summary-text"], ["carouselMetaEl", "eq-carousel-meta"],
+      ["swipeHintEl", "eq-swipe-hint"], ["carouselCounterEl", "eq-carousel-counter"],
+      ["carouselDotsEl", "eq-carousel-dots"]
     ].forEach(([prop, id]) => { this[prop] = document.getElementById(id); });
   }
 
@@ -40,6 +48,41 @@ class EquationsTabController {
 
     this.btnClearSearch?.addEventListener("click", () => this.clearSearch());
     this.btnComputeEq?.addEventListener("click", () => this.computeCurrentEquation());
+    this.accordionToggleEl?.addEventListener("click", () => this.toggleMobileAccordion());
+    window.addEventListener("resize", () => this.fitFormulaToContainer());
+  }
+
+  toggleMobileAccordion(forceState) {
+    this.isMobileAccordionOpen = typeof forceState === "boolean" ? forceState : !this.isMobileAccordionOpen;
+    this.accordionToggleEl?.setAttribute("aria-expanded", String(this.isMobileAccordionOpen));
+    this.controlPanelEl?.classList.toggle("is-expanded", this.isMobileAccordionOpen);
+    this.updateMobileSummary();
+  }
+
+  updateMobileSummary() {
+    const isZh = (typeof AppStateStore !== "undefined" ? AppStateStore.get("lang") : this.app.currentLang) === "zh";
+    const dict = (typeof I18N !== "undefined" && I18N[isZh ? "zh" : "en"]) || {};
+    const presetId = this.app?.presetState?.currentPresetId || "solar_wind_1au";
+    const preset = (typeof PresetStateManager !== "undefined" && PresetStateManager.ENV_PRESETS[presetId]) || null;
+    const presetName = preset ? (isZh ? preset.nameZh : preset.nameEn) : presetId;
+    const isDirty = Boolean(this.app?.presetState?.isDirty);
+    const dirtyTag = isDirty ? (isZh ? " (已修改)" : " (Modified)") : "";
+
+    const eq = this.selectedEquation;
+    const cat = eq && typeof EQUATION_CATEGORIES !== "undefined" ? EQUATION_CATEGORIES.find(c => c.id === eq.category) : null;
+    const stripParens = (s) => (s || "").replace(/\s*\([^)]*\)\s*/g, "").trim();
+    const catShort = stripParens(cat ? (isZh ? cat.nameZh : cat.nameEn) : (eq?.category || ""));
+    const eqShort = stripParens(eq ? (isZh ? eq.nameZh : eq.nameEn) : "");
+
+    if (this.summaryTextEl) {
+      this.summaryTextEl.textContent = `${presetName}${dirtyTag} · ${catShort} · ${eqShort}`;
+    }
+    this.summaryDotEl?.classList.toggle("is-dirty", isDirty);
+    if (this.accordionActionLabelEl) {
+      this.accordionActionLabelEl.textContent = this.isMobileAccordionOpen
+        ? (dict.mobileFilterCollapse || (isZh ? "收合" : "Hide"))
+        : (dict.mobileFilterChange || (isZh ? "變更" : "Change"));
+    }
   }
 
   clearSearch() {
@@ -50,8 +93,34 @@ class EquationsTabController {
   }
 
   highlightFormula() {
-    const card = document.querySelector("#tab-equations .formula-display-card") || this.formulaEl;
+    const card = document.querySelector("#section-presets .presets-formula-stage, #section-presets .formula-display-card") || this.formulaEl;
     if (card) { card.classList.remove("highlight-flash"); void card.offsetWidth; card.classList.add("highlight-flash"); }
+  }
+
+  formatDisplayLatex(latex) {
+    if (!latex || !latex.includes(", \\quad")) return latex;
+    const parts = latex.split(/,\s*\\quad\s*/).map(p => p.trim()).filter(Boolean);
+    if (parts.length <= 1) return latex;
+    return `\\begin{gathered} ${parts.map(p => `\\displaystyle ${p}`).join(" \\\\[0.65em] ")} \\end{gathered}`;
+  }
+
+  fitFormulaToContainer() {
+    if (!this.formulaEl) return;
+    this.formulaEl.style.fontSize = "";
+    requestAnimationFrame(() => {
+      if (!this.formulaEl) return;
+      const katexEl = this.formulaEl.querySelector(".katex-display > .katex") || this.formulaEl.querySelector(".katex");
+      const availWidth = this.formulaEl.clientWidth - 8;
+      if (!katexEl || availWidth <= 0) return;
+      const contentWidth = katexEl.scrollWidth;
+      if (contentWidth > availWidth) {
+        const ratio = availWidth / contentWidth;
+        const basePx = parseFloat(getComputedStyle(this.formulaEl).fontSize) || 20;
+        const minPx = window.innerWidth <= 768 ? 12.5 : 13.6;
+        const targetPx = Math.max(minPx, Math.floor(basePx * ratio * 10) / 10);
+        this.formulaEl.style.fontSize = `${targetPx}px`;
+      }
+    });
   }
 
   render() {
@@ -60,6 +129,7 @@ class EquationsTabController {
     const dict = (typeof I18N !== "undefined" && I18N[isZh ? "zh" : "en"]) || { allEqCats: "所有分類" };
     this.eqCatSelect.innerHTML = `<option value="all">${dict.allEqCats}</option>${EQUATION_CATEGORIES.map(c => `<option value="${c.id}">${isZh ? c.nameZh : c.nameEn}</option>`).join("")}`;
     if (this.eqSearch?.value.trim()) this.searchEquations(this.eqSearch.value); else this.filterEquationsByCategory(this.eqCatSelect?.value || "all");
+    this.updateMobileSummary();
   }
 
   filterEquationsByCategory(catId) {
@@ -143,9 +213,23 @@ class EquationsTabController {
     if (!eq) return;
     const isZh = (typeof AppStateStore !== "undefined" ? AppStateStore.get("lang") : this.app.currentLang) === "zh";
 
-    if (window.katex && eq.formulaLatex && this.formulaEl) {
-      try { window.katex.render(eq.formulaLatex, this.formulaEl, { displayMode: true, throwOnError: false }); }
-      catch (_) { this.formulaEl.textContent = eq.formulaLatex; }
+    if (this.activeCatBadgeEl && typeof EQUATION_CATEGORIES !== "undefined") {
+      const cat = EQUATION_CATEGORIES.find(c => c.id === eq.category);
+      this.activeCatBadgeEl.textContent = cat ? (isZh ? cat.nameZh : cat.nameEn) : eq.category;
+    }
+    if (this.activeTitleEl) {
+      this.activeTitleEl.textContent = isZh ? eq.nameZh : eq.nameEn;
+    }
+    if (this.liveStatusPillEl) {
+      this.liveStatusPillEl.textContent = isZh ? "即時同步解算" : "Live Sync";
+    }
+
+    const displayLatex = this.formatDisplayLatex(eq.formulaLatex);
+    if (window.katex && displayLatex && this.formulaEl) {
+      try {
+        window.katex.render(displayLatex, this.formulaEl, { displayMode: true, throwOnError: false });
+        this.fitFormulaToContainer();
+      } catch (_) { this.formulaEl.textContent = eq.formulaLatex; }
     } else if (this.formulaEl) {
       this.formulaEl.textContent = eq.formulaLatex;
     }
@@ -162,13 +246,14 @@ class EquationsTabController {
       } else {
         const qDef = (typeof UnitSystemEngine !== "undefined" && input.unitCategory) ? UnitSystemEngine.getQuantity(input.unitCategory) : (input.unitCategory && typeof PHYSICAL_QUANTITIES !== "undefined" ? PHYSICAL_QUANTITIES.find(q => q.id === input.unitCategory) : null);
         const unitHtml = qDef ? `<select class="smart-unit-select eq-param-unit" data-param="${input.id}" title="${isZh ? '切換單位' : 'Switch unit'}">${qDef.units.map(u => `<option value="${u.id}" ${u.id === input.defaultUnit ? "selected" : ""}>${isZh ? (u.labelZh || u.label) : (u.labelEn || u.label)}</option>`).join("")}</select>` : "";
-        row.innerHTML = `<div class="form-group flex-1"><label class="form-label">${isZh ? input.nameZh : input.nameEn}</label><div class="smart-input-group"><input type="number" step="any" class="smart-input-field eq-param-input" data-param="${input.id}" value="${input.default}">${unitHtml}</div></div>`;
+        row.innerHTML = `<div class="form-group flex-1"><label class="form-label">${isZh ? input.nameZh : input.nameEn}</label><div class="smart-input-group"><input type="number" step="any" inputmode="decimal" class="smart-input-field eq-param-input" data-param="${input.id}" value="${input.default}">${unitHtml}</div></div>`;
       }
       this.eqInputsContainer.appendChild(row);
     });
 
     this.app?.modernUI?.bindSmartInputEvents(this.eqInputsContainer, () => this.computeCurrentEquation());
     this.app?.presetState?.takeBaselineSnapshot();
+    this.updateMobileSummary();
     this.computeCurrentEquation();
   }
 
@@ -204,16 +289,73 @@ class EquationsTabController {
       if (this.eqResultBox) {
         this.eqResultBox.innerHTML = `<div class="calc-error-banner input-shake" role="alert"><span class="error-badge">!</span><div><strong>${isZh ? "【物理邊界防禦警告】" : "[Physical Boundary Warning]"}</strong> ${result.message}</div></div>`;
       }
+      this.hideResultCarousel();
       return;
     }
     this.renderEquationOutputs(result.outputs);
+  }
+
+  hideResultCarousel() {
+    if (this.carouselMetaEl) this.carouselMetaEl.style.display = "none";
+    if (this.carouselDotsEl) {
+      this.carouselDotsEl.style.display = "none";
+      this.carouselDotsEl.innerHTML = "";
+    }
+  }
+
+  initResultCarousel(count, isZh) {
+    const grid = this.eqResultBox?.querySelector(".eq-outputs-grid");
+    if (!grid || count <= 1) { this.hideResultCarousel(); return; }
+
+    const dict = (typeof I18N !== "undefined" && I18N[isZh ? "zh" : "en"]) || {};
+    if (this.carouselMetaEl) this.carouselMetaEl.style.display = "";
+    if (this.swipeHintEl) this.swipeHintEl.textContent = dict.mobileSwipeHint || (isZh ? "左右滑動" : "Swipe");
+    if (this.carouselCounterEl) this.carouselCounterEl.textContent = `1 / ${count}`;
+
+    const setActiveDot = (activeIdx) => {
+      if (this.carouselCounterEl) this.carouselCounterEl.textContent = `${activeIdx + 1} / ${count}`;
+      this.carouselDotsEl?.querySelectorAll(".presets-carousel-dot").forEach((dot, i) => {
+        const active = i === activeIdx;
+        dot.classList.toggle("active", active);
+        if (active) dot.setAttribute("aria-current", "true"); else dot.removeAttribute("aria-current");
+      });
+    };
+
+    if (this.carouselDotsEl) {
+      this.carouselDotsEl.style.display = "";
+      this.carouselDotsEl.innerHTML = Array.from({ length: count }, (_, i) =>
+        `<button type="button" class="presets-carousel-dot${i === 0 ? " active" : ""}" data-slide-idx="${i}" aria-label="${isZh ? `切換至第 ${i + 1} 個結果` : `Show result ${i + 1}`}"${i === 0 ? ' aria-current="true"' : ""}></button>`
+      ).join("");
+      this.carouselDotsEl.querySelectorAll(".presets-carousel-dot").forEach(dot => {
+        dot.addEventListener("click", () => {
+          const idx = parseInt(dot.getAttribute("data-slide-idx"), 10);
+          const cards = grid.querySelectorAll(".modern-result-card");
+          if (cards[idx]) grid.scrollTo({ left: cards[idx].offsetLeft - grid.offsetLeft, behavior: "smooth" });
+        });
+      });
+    }
+
+    let rafId = null;
+    grid.addEventListener("scroll", () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        const cards = grid.querySelectorAll(".modern-result-card");
+        let closestIdx = 0, minDist = Infinity;
+        cards.forEach((card, i) => {
+          const dist = Math.abs((card.offsetLeft - grid.offsetLeft) - grid.scrollLeft);
+          if (dist < minDist) { minDist = dist; closestIdx = i; }
+        });
+        setActiveDot(closestIdx);
+      });
+    }, { passive: true });
   }
 
   renderEquationOutputs(outputs) {
     if (!this.eqResultBox) return;
     const isZh = (typeof AppStateStore !== "undefined" ? AppStateStore.get("lang") : this.app.currentLang) === "zh";
 
-    this.eqResultBox.innerHTML = `<div class="eq-outputs-grid">${outputs.map((out, outIdx) => {
+    this.eqResultBox.innerHTML = `<div class="eq-outputs-grid${outputs.length <= 1 ? " single-output" : ""}">${outputs.map((out, outIdx) => {
       const baseUnit = out.baseUnitStr || out.unit || "";
       const allUnits = out.allUnits || [{ label: baseUnit, value: out.value, isBase: true }];
       out._allUnits = allUnits;
@@ -252,6 +394,12 @@ class EquationsTabController {
         card.querySelector(".btn-copy-latex")?.setAttribute("data-copy-text", `${this.formatLatexNum(selected.value)}\\text{ ${selected.label}}`);
       });
     });
+
+    if (outputs.length > 1) {
+      this.initResultCarousel(outputs.length, isZh);
+    } else {
+      this.hideResultCarousel();
+    }
   }
 
   formatNum(val) { return Math.abs(val) < 1e-3 || Math.abs(val) >= 1e6 ? val.toExponential(4) : val.toLocaleString(undefined, { maximumFractionDigits: 4 }); }

@@ -1,0 +1,340 @@
+/* css/presets-mobile.css - Mobile Scheme M3 (v6.5): Bottom Tab Bar, Filter Accordion, Carousel */
+
+/* =========================================================
+   Desktop Defaults (> 768px) — Zero Desktop Regression
+   ========================================================= */
+.tab-label-short {
+  display: none;
+}
+
+.presets-accordion-toggle {
+  display: none;
+}
+
+.presets-accordion-body {
+  display: block;
+}
+
+@media (min-width: 769px) {
+  .presets-carousel-meta,
+  .presets-carousel-dots {
+    display: none !important;
+  }
+}
+
+/* =========================================================
+   Mobile Layout (<= 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+  /* 1. Fixed Bottom Tab Bar */
+  #main-tabs-nav.tabs-header {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    margin: 0;
+    border-radius: 0;
+    padding: 0.35rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom));
+    background: var(--bg-surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-color);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.22);
+  }
+
+  #main-tabs-nav.tabs-header .tab-btn {
+    flex-direction: column;
+    gap: 0.18rem;
+    min-height: 48px;
+    padding: 0.35rem 0.25rem;
+    font-size: 0.75rem;
+    border-radius: var(--radius-md);
+  }
+
+  #main-tabs-nav.tabs-header .tab-btn .tab-icon {
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+
+  #main-tabs-nav.tabs-header .tab-label-full {
+    display: none;
+  }
+
+  #main-tabs-nav.tabs-header .tab-label-short {
+    display: inline;
+    font-weight: 600;
+  }
+
+  .app-container {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  }
+
+  /* 2. Collapsible Inline Filter Accordion */
+  .presets-control-panel {
+    padding: 0.65rem 0.85rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .presets-accordion-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    padding: 0.15rem 0;
+    cursor: pointer;
+    gap: 0.5rem;
+    text-align: left;
+  }
+
+  .presets-summary-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .presets-summary-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand-primary);
+    flex-shrink: 0;
+  }
+
+  .presets-summary-dot.is-dirty {
+    background: var(--color-amber);
+    box-shadow: 0 0 6px var(--color-amber);
+  }
+
+  .presets-summary-text {
+    font-size: 0.86rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .presets-summary-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--brand-primary);
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .presets-accordion-chevron {
+    transition: transform 0.2s ease;
+  }
+
+  .presets-control-panel.is-expanded .presets-accordion-chevron {
+    transform: rotate(180deg);
+  }
+
+  .presets-accordion-body {
+    display: none;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .presets-control-panel.is-expanded .presets-accordion-body {
+    display: block;
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  .presets-env-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .presets-env-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .presets-env-strip .env-pill-btn,
+  .presets-env-strip .btn-reset-preset {
+    min-height: 38px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  #eq-search-input,
+  #eq-cat-select,
+  #eq-select {
+    min-height: 44px;
+  }
+
+  /* 3. Unified Formula + Physical Explanation Card */
+  .presets-formula-card {
+    padding: 1rem 0.9rem;
+  }
+
+  .presets-formula-card .presets-card-header {
+    display: none;
+  }
+
+  .presets-formula-card .presets-active-eq-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--text-secondary);
+    margin-bottom: 0.55rem;
+  }
+
+  .presets-formula-stage {
+    padding: 0.85rem 0.65rem;
+    margin-bottom: 0;
+    border-left: none;
+    border-radius: var(--radius-md);
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+  }
+
+  .presets-formula-stage .formula-math {
+    font-family: KaTeX_Main, "Times New Roman", serif;
+    font-size: 1.15rem;
+    color: var(--text-primary);
+    font-weight: 400;
+    text-align: center;
+  }
+
+  .presets-formula-stage .formula-math .katex {
+    font-size: 1em;
+    color: inherit;
+  }
+
+  .presets-formula-card .formula-desc {
+    display: block;
+    text-align: center;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    margin-top: 0.7rem;
+    padding: 0 0.25rem;
+  }
+
+  /* 4. Touch-Friendly Smart Parameter Inputs (ADR-007) */
+  .presets-inputs-card .smart-input-group,
+  .presets-inputs-card .form-select,
+  .presets-compute-btn {
+    min-height: 44px;
+  }
+
+  /* 5. Horizontal Scroll-Snap Result Carousel */
+  .presets-results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .presets-results-status {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  #section-presets .presets-live-pill {
+    display: none;
+  }
+
+  .presets-carousel-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .presets-carousel-counter {
+    background: var(--brand-glow);
+    color: var(--brand-primary);
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: var(--radius-full);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #section-presets .eq-outputs-grid {
+    display: flex !important;
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.75rem;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+  }
+
+  #section-presets .eq-outputs-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  #section-presets .eq-outputs-grid .modern-result-card {
+    flex: 0 0 88%;
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    border-top: 2px solid var(--brand-primary);
+  }
+
+  #section-presets .eq-outputs-grid.single-output .modern-result-card {
+    flex: 0 0 100%;
+  }
+
+  .presets-carousel-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.65rem;
+  }
+
+  .presets-carousel-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-full);
+    background: var(--border-color);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .presets-carousel-dot::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+
+  .presets-carousel-dot.active {
+    width: 22px;
+    background: var(--brand-primary);
+  }
+
+  /* 6. Light Mode Polish */
+  html:not(.dark) #main-tabs-nav.tabs-header {
+    box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.08);
+  }
+
+  html:not(.dark) #main-tabs-nav.tabs-header .tab-btn.active {
+    background: var(--brand-glow);
+    color: var(--brand-primary);
+    box-shadow: inset 0 0 0 1px rgba(2, 132, 199, 0.2);
+  }
+}

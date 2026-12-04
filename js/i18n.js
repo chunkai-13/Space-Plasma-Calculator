@@ -7,8 +7,11 @@ const I18N = {
     appTitle: "太空電漿物理計算與單位查詢工具",
     appSubtitle: "Space Plasma Physics Quantity & Unit Calculator",
     tabEq: "方程式速算庫",
+    tabEqShort: "速算",
     tabCalc: "自訂運算工作台",
+    tabCalcShort: "工作台",
     tabLookup: "單位與常數手冊",
+    tabLookupShort: "手冊",
     darkMode: "深色模式",
     lightMode: "淺色模式",
     langName: "English",
@@ -55,6 +58,9 @@ const I18N = {
     paramInputs: "智慧參數輸入：",
     btnComputeEq: "計算此方程式",
     eqResultTitle: "方程式解算結果",
+    mobileFilterChange: "變更",
+    mobileFilterCollapse: "收合",
+    mobileSwipeHint: "左右滑動",
 
     // Tab 2: 自訂運算工作台
     builderTitle: "自訂運算工作台",
@@ -167,8 +173,11 @@ const I18N = {
     appTitle: "Space Plasma Physics Calculator & Units Manual",
     appSubtitle: "Space Plasma Physics Quantity & Unit Calculator",
     tabEq: "Formula Presets",
+    tabEqShort: "Presets",
     tabCalc: "Custom Builder",
+    tabCalcShort: "Builder",
     tabLookup: "Units & Constants",
+    tabLookupShort: "Units",
     darkMode: "Dark Mode",
     lightMode: "Light Mode",
     langName: "繁體中文",
@@ -215,6 +224,9 @@ const I18N = {
     paramInputs: "Smart Parameter Inputs:",
     btnComputeEq: "Compute Formula",
     eqResultTitle: "Formula Solution",
+    mobileFilterChange: "Change",
+    mobileFilterCollapse: "Hide",
+    mobileSwipeHint: "Swipe",
 
     // Tab 2
     builderTitle: "Custom Formula Builder",

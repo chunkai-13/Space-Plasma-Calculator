@@ -16,7 +16,7 @@
 
   <!-- 樣式表與 KaTeX 數學排版庫 -->
   <link rel="stylesheet" href="katex/katex.min.css?v=5.0">
-  <link rel="stylesheet" href="styles.css?v=6.3">
+  <link rel="stylesheet" href="styles.css?v=6.5">
   <script src="katex/katex.min.js?v=5.0"></script>
 </head>
 <body>
@@ -44,80 +44,96 @@
     <!-- 三大分頁切換列 (預設啟用方程式速算庫) -->
     <nav class="tabs-header" id="main-tabs-nav" role="tablist" aria-label="工作區導覽">
       <button type="button" class="tab-btn nav-item active" data-tab="presets" id="tab-btn-presets" role="tab" aria-controls="section-presets" aria-selected="true" tabindex="0">
-        <span class="tab-icon">📐</span> <span data-i18n="tabEq">方程式速算庫</span>
+        <span class="tab-icon" aria-hidden="true">📐</span> <span class="tab-label-full" data-i18n="tabEq">方程式速算庫</span><span class="tab-label-short" data-i18n="tabEqShort">速算</span>
       </button>
       <button type="button" class="tab-btn nav-item" data-tab="builder" id="tab-btn-builder" role="tab" aria-controls="section-builder" aria-selected="false" tabindex="-1">
-        <span class="tab-icon">⚡</span> <span data-i18n="tabCalc">自訂運算工作台</span>
+        <span class="tab-icon" aria-hidden="true">⚡</span> <span class="tab-label-full" data-i18n="tabCalc">自訂運算工作台</span><span class="tab-label-short" data-i18n="tabCalcShort">工作台</span>
       </button>
       <button type="button" class="tab-btn nav-item" data-tab="units" id="tab-btn-units" role="tab" aria-controls="section-units" aria-selected="false" tabindex="-1">
-        <span class="tab-icon">📖</span> <span data-i18n="tabLookup">單位與常數手冊</span>
+        <span class="tab-icon" aria-hidden="true">📖</span> <span class="tab-label-full" data-i18n="tabLookup">單位與常數手冊</span><span class="tab-label-short" data-i18n="tabLookupShort">手冊</span>
       </button>
     </nav>
 
-    <!-- 分頁一 (首頁)：太空物理方程式速算庫 -->
+    <!-- 分頁一 (首頁)：太空物理方程式速算庫 (Variant 1 雙欄科學儀表板) -->
     <section class="tab-content tab-pane active" id="section-presets" data-tab-pane="presets" role="tabpanel" aria-labelledby="tab-btn-presets">
-      <div class="card">
-        <h2 class="card-title" data-i18n="eqTitle">太空物理方程式速算庫</h2>
-
-        <!-- 太空環境典型場景快捷列 (Environment Presets Bar) -->
-        <div class="env-presets-container">
-          <span class="env-presets-title" data-i18n="envPresetsTitle">太空環境典型場景：</span>
-          <button type="button" class="env-pill-btn active" data-env-preset="solar_wind_1au" data-i18n="envSolarWind">⚡ 1 AU 太陽風</button>
-          <button type="button" class="env-pill-btn" data-env-preset="magnetopause" data-i18n="envMagnetopause">🛡️ 地球磁層頂</button>
-          <button type="button" class="env-pill-btn" data-env-preset="magnetotail" data-i18n="envMagnetotail">🌌 地球磁尾</button>
-          <button type="button" class="env-pill-btn" data-env-preset="ionosphere_f" data-i18n="envIonosphere">🌍 電離層 F層</button>
-          <button type="button" class="btn-reset-preset" id="btn-reset-env-preset" title="一鍵還原至當前場景之標準預設值" data-i18n="btnResetPreset" style="display: none;">↺ 還原預設值</button>
+      <!-- 頂部雙列對稱控制面板 -->
+      <div class="presets-control-panel" id="presets-control-panel">
+        <button type="button" class="presets-accordion-toggle" id="presets-accordion-toggle" aria-expanded="false" aria-controls="presets-accordion-body">
+          <span class="presets-summary-left">
+            <span class="presets-summary-dot" id="presets-summary-dot" aria-hidden="true"></span>
+            <span class="presets-summary-text" id="presets-summary-text">1 AU 太陽風 · 單粒子運動 · 迴旋頻率</span>
+          </span>
+          <span class="presets-summary-action">
+            <span id="presets-accordion-action-label">變更</span>
+            <span class="presets-accordion-chevron" aria-hidden="true">▾</span>
+          </span>
+        </button>
+        <div class="presets-accordion-body" id="presets-accordion-body">
+          <div class="presets-control-top">
+          <div class="presets-env-strip">
+            <span class="env-presets-title" data-i18n="envPresetsTitle">太空環境典型場景：</span>
+            <button type="button" class="env-pill-btn active" data-env-preset="solar_wind_1au" data-i18n="envSolarWind">⚡ 1 AU 太陽風</button>
+            <button type="button" class="env-pill-btn" data-env-preset="magnetopause" data-i18n="envMagnetopause">🛡️ 地球磁層頂</button>
+            <button type="button" class="env-pill-btn" data-env-preset="magnetotail" data-i18n="envMagnetotail">🌌 地球磁尾</button>
+            <button type="button" class="env-pill-btn" data-env-preset="ionosphere_f" data-i18n="envIonosphere">🌍 電離層 F層</button>
+            <button type="button" class="btn-reset-preset" id="btn-reset-env-preset" title="一鍵還原至當前場景之標準預設值" data-i18n="btnResetPreset" style="display: none;">↺ 還原預設值</button>
+          </div>
+          <div class="search-box eq-search-wrapper presets-search-box">
+            <input type="text" id="eq-search-input" class="form-input" placeholder="搜尋方程式 (例如: Alfven, 迴旋, Kappa, Rankine, 德拜)..." data-i18n="eqSearchPlaceholder">
+            <button type="button" id="btn-clear-eq-search" class="btn-clear-search" style="display: none;" title="清除搜尋">✕</button>
+          </div>
         </div>
 
-        <!-- 方程式分類快捷篩選標籤 (Category Filter Pills) -->
-        <div class="eq-filter-pills" id="eq-filter-pills">
-          <button type="button" class="eq-filter-pill active" data-cat="all" data-i18n="filterAll">全部</button>
-          <button type="button" class="eq-filter-pill" data-cat="particle_motion" data-i18n="filterParticle">單粒子運動</button>
-          <button type="button" class="eq-filter-pill" data-cat="waves_mhd" data-i18n="filterMhd">MHD 波動</button>
-          <button type="button" class="eq-filter-pill" data-cat="characteristic_scales" data-i18n="filterScales">特徵頻率與尺度</button>
-          <button type="button" class="eq-filter-pill" data-cat="jump_conditions" data-i18n="filterShocks">震波跳躍條件</button>
-          <button type="button" class="eq-filter-pill" data-cat="velocity_distributions" data-i18n="filterDist">速度分布</button>
-          <button type="button" class="eq-filter-pill" data-cat="electrodynamics" data-i18n="filterElectro">電磁場能量</button>
-        </div>
-
-        <!-- 關鍵字搜尋框 -->
-        <div class="search-box eq-search-wrapper">
-          <input type="text" id="eq-search-input" class="form-input" placeholder="搜尋方程式 (例如: Alfven, 迴旋, Kappa, Rankine, 德拜)..." data-i18n="eqSearchPlaceholder">
-          <button type="button" id="btn-clear-eq-search" class="btn-clear-search" style="display: none;" title="清除搜尋">✕</button>
-        </div>
-        <!-- 即時搜尋候選結果回饋列 -->
-        <div id="eq-search-feedback" class="search-feedback-bar"></div>
-
-        <!-- 兩層分類下拉選單 -->
-        <div class="form-row">
-          <div class="form-group flex-1">
-            <label class="form-label" data-i18n="eqCatLabel">方程式類別：</label>
+        <div class="presets-control-selectors">
+          <div class="form-group">
+            <label class="form-label" for="eq-cat-select" data-i18n="eqCatLabel">方程式類別：</label>
             <select id="eq-cat-select" class="form-select"></select>
           </div>
-          <div class="form-group flex-2">
-            <label class="form-label" data-i18n="selectEq">選擇方程式：</label>
+          <div class="form-group">
+            <label class="form-label" for="eq-select" data-i18n="selectEq">選擇方程式：</label>
             <select id="eq-select" class="form-select"></select>
           </div>
         </div>
 
-        <!-- 方程式數學公式卡片 -->
-        <div class="formula-display-card" style="margin-top: 1.25rem;">
-          <div class="formula-math" id="eq-formula-display">--</div>
-          <div class="formula-desc" id="eq-desc-display">--</div>
+        <!-- 即時搜尋候選結果回饋列 -->
+        <div id="eq-search-feedback" class="search-feedback-bar"></div>
+        </div>
+      </div>
+
+      <!-- 主雙欄科學儀表板 (左 45% 公式與輸入 / 右 55% 黏滯解算結果) -->
+      <div class="presets-split-grid">
+        <div class="presets-left-col">
+          <div class="card presets-formula-card">
+            <div class="presets-card-header">
+              <span class="presets-card-eyebrow" id="eq-active-cat-badge">單粒子運動</span>
+            </div>
+            <h2 class="presets-active-eq-title" id="eq-active-title">迴旋頻率 (Gyro-frequency)</h2>
+            <div class="presets-formula-stage">
+              <div class="formula-math" id="eq-formula-display">--</div>
+            </div>
+            <div class="formula-desc" id="eq-desc-display">--</div>
+          </div>
+
+          <div class="card presets-inputs-card">
+            <h3 class="card-title" data-i18n="paramInputs">智慧參數輸入：</h3>
+            <div id="eq-inputs-container"></div>
+            <button type="button" class="btn btn-large presets-compute-btn" id="btn-compute-eq" data-i18n="btnComputeEq">計算此方程式</button>
+          </div>
         </div>
 
-        <!-- 智慧參數輸入表單 (Smart Inputs) -->
-        <h3 class="card-title" style="margin-top: 1.5rem;" data-i18n="paramInputs">智慧參數輸入：</h3>
-        <div id="eq-inputs-container"></div>
-
-        <div style="margin-top: 1.25rem;">
-          <button type="button" class="btn btn-large" id="btn-compute-eq" data-i18n="btnComputeEq">計算此方程式</button>
-        </div>
-
-        <!-- 計算結果輸出 -->
-        <div style="margin-top: 1.5rem;">
-          <h3 class="card-title" data-i18n="eqResultTitle">方程式解算結果</h3>
+        <div class="presets-right-col">
+          <div class="presets-results-header">
+            <h3 class="card-title" data-i18n="eqResultTitle">方程式解算結果</h3>
+            <div class="presets-results-status">
+              <span class="presets-live-pill" id="eq-live-status-pill">即時同步解算</span>
+              <div class="presets-carousel-meta" id="eq-carousel-meta" style="display: none;">
+                <span class="presets-swipe-hint" id="eq-swipe-hint">左右滑動</span>
+                <span class="presets-carousel-counter" id="eq-carousel-counter">1 / 1</span>
+              </div>
+            </div>
+          </div>
           <div id="eq-result-box"></div>
+          <div class="presets-carousel-dots" id="eq-carousel-dots" role="group" aria-label="解算結果卡片分頁" style="display: none;"></div>
         </div>
       </div>
     </section>
@@ -328,7 +344,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=6.2').then(reg => {
+        navigator.serviceWorker.register('sw.js?v=6.5').then(reg => {
           reg.update();
         }).catch(() => {});
 
@@ -345,7 +361,7 @@
 
   <!-- 基礎常量、多語系字典、全域狀態庫與單位常數深模組 (Unit System Engine) -->
   <script src="constants.js?v=4.4"></script>
-  <script src="js/i18n.js?v=6.3"></script>
+  <script src="js/i18n.js?v=6.5"></script>
   <script src="js/app-state-store.js?v=6.1"></script>
   <script src="js/plasma-core.js?v=4.4"></script>
   <script src="js/unit-system-engine.js?v=6.0"></script>
@@ -371,10 +387,10 @@
   <script src="js/builder-preview.js?v=6.3"></script>
   <script src="js/tab-builder.js?v=6.3"></script>
   <script src="js/tab-lookup.js?v=6.3"></script>
-  <script src="js/tab-equations.js?v=6.3"></script>
+  <script src="js/tab-equations.js?v=6.5"></script>
 
   <!-- 典型太空環境狀態管理 (Dirty State Manager) -->
-  <script src="js/preset-state-manager.js?v=5.1"></script>
+  <script src="js/preset-state-manager.js?v=6.5"></script>
 
   <!-- 現代 UI 互動控制器 -->
   <script src="js/app-ui.js?v=6.3"></script>

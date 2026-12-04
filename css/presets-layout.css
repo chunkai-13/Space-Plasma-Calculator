@@ -1,0 +1,249 @@
+/* css/presets-layout.css - Variant 1 雙欄科學儀表板與對稱控制面板佈局 (v6.4) */
+
+/* 1. 頂部雙列對稱控制面板 */
+.presets-control-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.presets-control-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.presets-env-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.presets-search-box {
+  flex: 0 1 340px;
+  min-width: 240px;
+  margin-bottom: 0 !important;
+}
+
+.presets-control-selectors {
+  display: grid;
+  grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  gap: 1rem;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-color);
+}
+
+#eq-search-feedback:empty {
+  display: none;
+}
+
+#eq-search-feedback {
+  margin-top: 0.85rem;
+  margin-bottom: 0;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border-color);
+}
+
+/* 2. 主雙欄科學儀表板 (左 45% / 右 55%) */
+.presets-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.presets-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  min-width: 0;
+}
+
+.presets-formula-card,
+.presets-inputs-card {
+  margin-bottom: 0 !important;
+  padding: 1.25rem;
+}
+
+.presets-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.presets-card-eyebrow {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--brand-glow);
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+}
+
+.presets-active-eq-title {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.85rem;
+  line-height: 1.35;
+}
+
+/* 3. KaTeX 專用數學公式舞台 (居中對稱 + 嚴禁等寬字體覆蓋) */
+.presets-formula-stage {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--brand-primary);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.presets-formula-stage .formula-math {
+  font-family: KaTeX_Main, "Times New Roman", serif;
+  font-size: 1.25rem;
+  margin-bottom: 0;
+  padding: 0.15rem 0;
+  text-align: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.presets-formula-stage .formula-math .katex-display {
+  margin: 0;
+  text-align: center;
+}
+
+.presets-formula-card .formula-desc {
+  margin-top: 0.15rem;
+  line-height: 1.55;
+}
+
+/* 4. 左欄智慧參數輸入卡 */
+.presets-inputs-card .card-title {
+  margin-bottom: 0.9rem;
+}
+
+.presets-compute-btn {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+/* 5. 右欄黏滯固定解算結果區 */
+.presets-right-col {
+  position: sticky;
+  top: 5.25rem;
+  min-width: 0;
+}
+
+.presets-results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+  padding: 0 0.15rem;
+}
+
+.presets-results-header .card-title {
+  margin-bottom: 0;
+}
+
+.presets-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-emerald);
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.presets-live-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-emerald);
+}
+
+#section-presets .eq-outputs-grid {
+  grid-template-columns: 1fr;
+  margin-top: 0;
+  gap: 0.9rem;
+}
+
+#section-presets .modern-result-card {
+  margin-top: 0;
+}
+
+/* 6. 響應式斷點適配 */
+@media (max-width: 900px) {
+  .presets-split-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .presets-right-col {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .presets-control-panel {
+    padding: 0.9rem 1rem;
+  }
+
+  .presets-search-box {
+    flex: 1 1 100%;
+    min-width: 100%;
+  }
+
+  .presets-control-selectors {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .presets-formula-card,
+  .presets-inputs-card {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .presets-env-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.2rem;
+  }
+
+  .presets-env-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .presets-env-strip .env-presets-title,
+  .presets-env-strip .env-pill-btn,
+  .presets-env-strip .btn-reset-preset {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
