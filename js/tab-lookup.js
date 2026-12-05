@@ -6,6 +6,7 @@
 class LookupTabController {
   constructor(app) {
     this.app = app;
+    this.isMobileAccordionOpen = false;
     this.selectedQuantity = (typeof UnitSystemEngine !== "undefined")
       ? UnitSystemEngine.getAllQuantities()[0]
       : (typeof PHYSICAL_QUANTITIES !== "undefined" ? PHYSICAL_QUANTITIES[0] : null);
@@ -17,19 +18,25 @@ class LookupTabController {
     this.render();
   }
 
+  getLang() {
+    return (typeof AppStateStore !== "undefined" ? AppStateStore.get("lang") : (this.app ? this.app.currentLang : "zh")) || "zh";
+  }
+
   initDOM() {
-    this.catSelect = document.getElementById("lookup-cat-select");
-    this.qtySelect = document.getElementById("lookup-qty-select");
-    this.lookupSearch = document.getElementById("lookup-search-input");
-    this.btnClearSearch = document.getElementById("btn-clear-lookup-search");
-    this.searchFeedback = document.getElementById("lookup-search-feedback");
-    this.unitSpecTable = document.getElementById("unit-spec-table-body");
-    this.convInputVal = document.getElementById("conv-input-value");
-    this.convFromUnit = document.getElementById("conv-from-unit");
-    this.convToUnit = document.getElementById("conv-to-unit");
-    this.convResultDisplay = document.getElementById("conv-result-display");
-    this.convFactorDisplay = document.getElementById("conv-factor-display");
-    this.descBox = document.getElementById("lookup-desc-box");
+    [
+      ["catSelect", "lookup-cat-select"], ["qtySelect", "lookup-qty-select"],
+      ["lookupSearch", "lookup-search-input"], ["btnClearSearch", "btn-clear-lookup-search"],
+      ["searchFeedback", "lookup-search-feedback"], ["unitSpecTable", "unit-spec-table-body"],
+      ["convInputVal", "conv-input-value"], ["convFromUnit", "conv-from-unit"],
+      ["convToUnit", "conv-to-unit"], ["convResultDisplay", "conv-result-display"],
+      ["convFactorDisplay", "conv-factor-display"], ["descBox", "lookup-desc-box"],
+      ["controlPanelEl", "units-control-panel"], ["accordionToggleEl", "units-accordion-toggle"],
+      ["accordionActionLabelEl", "units-accordion-action-label"], ["summaryTextEl", "units-summary-text"],
+      ["catBadgeEl", "lookup-active-cat-badge"], ["qtyTitleEl", "lookup-active-title"],
+      ["siBaseBadgeEl", "lookup-si-base-badge"], ["convQtyBadgeEl", "conv-qty-symbol-badge"],
+      ["btnSwapUnits", "btn-swap-conv-units"], ["btnCopyConv", "btn-copy-conv-result"],
+      ["unitCountEl", "units-spec-count"]
+    ].forEach(([prop, id]) => { this[prop] = document.getElementById(id); });
   }
 
   bindEvents() {
@@ -85,10 +92,51 @@ class LookupTabController {
       this.convToUnit.addEventListener("change", () => this.updateConversion());
     }
 
+    this.accordionToggleEl?.addEventListener("click", () => this.toggleMobileAccordion());
+    this.btnSwapUnits?.addEventListener("click", () => {
+      if (!this.convFromUnit || !this.convToUnit) return;
+      const tmp = this.convFromUnit.value;
+      this.convFromUnit.value = this.convToUnit.value;
+      this.convToUnit.value = tmp;
+      this.updateConversion();
+      this.btnSwapUnits.classList.remove("pulse-highlight");
+      void this.btnSwapUnits.offsetWidth;
+      this.btnSwapUnits.classList.add("pulse-highlight");
+    });
+
     // 點擊空白處關閉所有開啟中的行動端說明彈跳提示框
     document.addEventListener("click", () => {
       document.querySelectorAll(".unit-desc-popover-wrapper.active").forEach(w => w.classList.remove("active"));
     });
+  }
+
+  toggleMobileAccordion(forceState) {
+    this.isMobileAccordionOpen = typeof forceState === "boolean" ? forceState : !this.isMobileAccordionOpen;
+    this.accordionToggleEl?.setAttribute("aria-expanded", String(this.isMobileAccordionOpen));
+    this.controlPanelEl?.classList.toggle("is-expanded", this.isMobileAccordionOpen);
+    this.updateMobileSummary();
+  }
+
+  updateMobileSummary() {
+    const lang = this.getLang();
+    const isZh = lang === "zh";
+    const dict = (typeof I18N !== "undefined" && I18N[lang]) || {};
+    const q = this.selectedQuantity;
+    if (this.summaryTextEl && q) {
+      const cats = (typeof UnitSystemEngine !== "undefined")
+        ? UnitSystemEngine.getCategories()
+        : (typeof QUANTITY_CATEGORIES !== "undefined" ? QUANTITY_CATEGORIES : []);
+      const cat = cats.find(c => c.id === q.category);
+      const catRaw = cat ? (isZh ? cat.nameZh : cat.nameEn) : (q.category || "");
+      const catShort = catRaw.replace(/\s*\([^)]*\)\s*/g, "").trim();
+      const qtyName = isZh ? q.nameZh : q.nameEn;
+      this.summaryTextEl.textContent = `${catShort} · ${qtyName} (${q.symbol})`;
+    }
+    if (this.accordionActionLabelEl) {
+      this.accordionActionLabelEl.textContent = this.isMobileAccordionOpen
+        ? (dict.mobileFilterCollapse || (isZh ? "收合" : "Hide"))
+        : (dict.mobileFilterChange || (isZh ? "變更" : "Change"));
+    }
   }
 
   clearSearch() {
@@ -100,7 +148,7 @@ class LookupTabController {
   }
 
   highlightTable() {
-    const tableCard = document.querySelector(".table-responsive");
+    const tableCard = document.querySelector(".units-table-card, .sticky-table-wrapper");
     if (tableCard) {
       tableCard.classList.remove("highlight-flash");
       void tableCard.offsetWidth; // 強制重繪
@@ -110,7 +158,7 @@ class LookupTabController {
 
   render() {
     if (!this.catSelect) return;
-    const lang = (typeof AppStateStore !== "undefined" ? AppStateStore.get("lang") : (this.app ? this.app.currentLang : "zh")) || "zh";
+    const lang = this.getLang();
     const isZh = lang === "zh";
     const dict = (typeof I18N !== "undefined" && I18N[lang]) ? I18N[lang] : { allCats: "所有分類" };
     const categories = (typeof UnitSystemEngine !== "undefined")
@@ -124,12 +172,18 @@ class LookupTabController {
       `).join("")}
     `;
 
+    if (this.btnSwapUnits && dict.btnSwapUnits) {
+      this.btnSwapUnits.title = dict.btnSwapUnits;
+      this.btnSwapUnits.setAttribute("aria-label", dict.btnSwapUnits);
+    }
+
     if (this.lookupSearch && this.lookupSearch.value.trim()) {
       this.searchQuantities(this.lookupSearch.value);
     } else {
       this.filterQuantitiesByCategory("all");
       this.renderQuantityDetail();
     }
+    this.updateMobileSummary();
   }
 
   filterQuantitiesByCategory(catId) {
@@ -266,10 +320,33 @@ class LookupTabController {
     const q = this.selectedQuantity;
     if (!q) return;
 
-    const isZh = this.app.currentLang === "zh";
+    const lang = this.getLang();
+    const isZh = lang === "zh";
+    const dict = (typeof I18N !== "undefined" && I18N[lang]) || {};
+    const cats = (typeof UnitSystemEngine !== "undefined")
+      ? UnitSystemEngine.getCategories()
+      : (typeof QUANTITY_CATEGORIES !== "undefined" ? QUANTITY_CATEGORIES : []);
+    const cat = cats.find(c => c.id === q.category);
+
+    if (this.catBadgeEl) {
+      this.catBadgeEl.textContent = cat ? (isZh ? cat.nameZh : cat.nameEn) : (q.category || "");
+    }
+    if (this.qtyTitleEl) {
+      this.qtyTitleEl.textContent = `${isZh ? q.nameZh : q.nameEn} (${q.symbol})`;
+    }
+    if (this.siBaseBadgeEl) {
+      this.siBaseBadgeEl.textContent = `${dict.unitsSiBasePrefix || (isZh ? "SI 基準：" : "SI Base: ")}${q.baseUnitSI}`;
+    }
+    if (this.convQtyBadgeEl) {
+      this.convQtyBadgeEl.textContent = q.symbol;
+    }
+    if (this.unitCountEl) {
+      this.unitCountEl.textContent = `${q.units.length}${dict.unitsCountSuffix || (isZh ? " 種單位" : " units")}`;
+    }
     if (this.descBox) {
       this.descBox.textContent = isZh ? q.descZh : q.descEn;
     }
+    this.updateMobileSummary();
 
     if (this.unitSpecTable) {
       this.unitSpecTable.innerHTML = q.units.map(u => {
@@ -388,6 +465,7 @@ class LookupTabController {
     if (this.convResultDisplay) {
       this.convResultDisplay.textContent = `${res.formattedValue} ${res.toUnit.id}`;
     }
+    this.btnCopyConv?.setAttribute("data-copy-text", `${res.formattedValue} ${res.toUnit.id}`);
     if (this.convFactorDisplay) {
       const isZh = (this.app ? this.app.currentLang : "zh") === "zh";
       const dict = (typeof I18N !== "undefined" && I18N[isZh ? "zh" : "en"]) || {};

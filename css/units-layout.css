@@ -1,0 +1,279 @@
+/* css/units-layout.css - P1 (/units) Desktop D1 & Mobile M1 (v6.6) */
+
+/* 1. Desktop Defaults (> 768px) */
+.units-accordion-toggle { display: none; }
+.units-accordion-body { display: block; }
+
+.units-control-panel {
+  background: var(--bg-card); border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg); padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem; box-shadow: var(--shadow-sm);
+}
+.units-control-panel .lookup-search-wrapper { margin-bottom: 0; }
+.units-control-selectors {
+  display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  gap: 1rem; margin-top: 0.85rem; padding-top: 0.85rem;
+  border-top: 1px solid var(--border-color);
+}
+.units-control-selectors .form-group { margin-bottom: 0; }
+#lookup-search-feedback:empty { display: none; }
+#lookup-search-feedback {
+  margin-top: 0.85rem; margin-bottom: 0; padding-top: 0.75rem;
+  border-top: 1px dashed var(--border-color);
+}
+
+/* 2. Single-DOM Dual-Column Grid (D1) */
+.units-split-grid {
+  display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+  grid-template-rows: auto 1fr; gap: 1.15rem 1.25rem; align-items: start;
+}
+.units-info-card {
+  grid-column: 1; grid-row: 1;
+  margin-bottom: 0 !important; padding: 1.15rem 1.25rem;
+}
+.units-table-card {
+  grid-column: 1; grid-row: 2;
+  margin-bottom: 0 !important; padding: 1.15rem 1.25rem; min-width: 0;
+}
+.units-right-col {
+  grid-column: 2; grid-row: 1 / span 2;
+  position: sticky; top: 5.25rem; min-width: 0;
+}
+
+/* 3. Info Card Header & Metadata */
+.units-card-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.75rem; margin-bottom: 0.6rem; flex-wrap: wrap;
+}
+.units-cat-eyebrow {
+  display: inline-flex; align-items: center; font-size: 0.74rem; font-weight: 700;
+  color: var(--brand-primary); text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--brand-glow); padding: 0.2rem 0.55rem; border-radius: var(--radius-sm);
+}
+.units-si-badge {
+  display: inline-flex; align-items: center;
+  font-family: var(--font-mono-code, var(--font-mono)); font-size: 0.75rem; font-weight: 600;
+  color: var(--text-secondary); background: var(--bg-subtle);
+  border: 1px solid var(--border-color); padding: 0.2rem 0.6rem; border-radius: var(--radius-full);
+}
+.units-active-title {
+  font-size: 1.18rem; font-weight: 700; color: var(--text-primary);
+  margin-bottom: 0.45rem; line-height: 1.35;
+}
+#lookup-desc-box { line-height: 1.55; color: var(--text-secondary); font-size: 0.9rem; }
+
+/* 4. Spec Table (D1) */
+.units-table-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.75rem; margin-bottom: 0.85rem; flex-wrap: wrap;
+}
+.units-table-header .card-title { margin-bottom: 0; }
+.units-spec-count {
+  display: inline-flex; align-items: center;
+  font-family: var(--font-mono-code, var(--font-mono)); font-size: 0.75rem; font-weight: 600;
+  color: var(--text-muted); background: var(--bg-subtle);
+  border: 1px solid var(--border-color); padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full); font-variant-numeric: tabular-nums;
+}
+#section-units .sticky-table-wrapper { margin: 0; max-height: 520px; }
+#section-units .unit-table { width: 100%; min-width: 0 !important; table-layout: auto; }
+#section-units .unit-table thead th,
+#section-units .unit-table tbody td { padding: 0.65rem 0.5rem; }
+#section-units .unit-table td.col-factor code { white-space: nowrap; }
+
+#section-units .badge-system {
+  display: inline-flex; align-items: center; font-size: 0.7rem; font-weight: 700;
+  padding: 0.2rem 0.5rem; border-radius: var(--radius-sm); letter-spacing: 0.03em;
+}
+#section-units .badge-system.badge-space {
+  background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.28);
+}
+#section-units .badge-system.badge-si {
+  background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.28);
+}
+#section-units .badge-system.badge-cgs {
+  background: rgba(139, 92, 246, 0.16); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.28);
+}
+#section-units .unit-table .btn-apply-conv {
+  white-space: nowrap; min-height: 34px; padding: 0.35rem 0.7rem; font-size: 0.8rem;
+  background: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border-color);
+}
+#section-units .unit-table .btn-apply-conv:hover {
+  background: var(--brand-primary); color: #ffffff; border-color: var(--brand-primary);
+}
+
+/* 5. Sticky Converter Card (D1) */
+.units-converter-card {
+  margin-top: 0 !important; padding: 1.25rem;
+  background: var(--bg-card); border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color); border-top: 2px solid var(--brand-primary);
+  box-shadow: var(--shadow-sm);
+}
+.units-conv-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.75rem; margin-bottom: 0.9rem;
+}
+.units-conv-header .card-title { margin-bottom: 0; }
+#conv-qty-symbol-badge {
+  display: inline-flex; align-items: center;
+  font-family: var(--font-mono-code, var(--font-mono)); font-size: 0.76rem; font-weight: 700;
+  color: var(--brand-primary); background: var(--brand-glow);
+  padding: 0.2rem 0.55rem; border-radius: var(--radius-sm);
+}
+.units-converter-card .form-group { margin-bottom: 0; }
+.units-conv-from-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 0.6rem; align-items: stretch;
+}
+.units-swap-row { display: flex; justify-content: center; margin: 0.5rem 0; }
+#btn-swap-conv-units {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-primary);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1rem; line-height: 1; transition: all 0.2s ease; touch-action: manipulation;
+}
+#btn-swap-conv-units:hover {
+  border-color: var(--brand-primary); color: var(--brand-primary);
+  background: var(--brand-glow); transform: rotate(180deg);
+}
+#btn-swap-conv-units:active { transform: scale(0.94) rotate(180deg); }
+
+.units-converter-card .conv-result-card {
+  margin-top: 0.95rem; background: var(--bg-input);
+  border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.95rem 1rem;
+}
+.units-conv-result-top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.5rem; margin-bottom: 0.45rem;
+}
+.units-conv-result-top .form-label { margin-bottom: 0; }
+#conv-result-display {
+  font-family: var(--font-mono-code, var(--font-mono)); font-size: 1.55rem;
+  font-weight: 700; word-break: break-word; line-height: 1.25; font-variant-numeric: tabular-nums;
+}
+#conv-factor-display {
+  font-family: var(--font-mono-code, var(--font-mono)); font-size: 0.8rem;
+  color: var(--text-muted); word-break: break-word;
+}
+
+/* 6. Tablet Breakpoint (<= 960px) */
+@media (max-width: 960px) {
+  .units-split-grid { grid-template-columns: 1fr; }
+  .units-info-card,
+  .units-table-card,
+  .units-right-col { grid-column: auto; grid-row: auto; position: static; }
+}
+
+/* 7. Mobile M1 (<= 768px) */
+@media (max-width: 768px) {
+  /* 7.1 Inline Filter Accordion */
+  .units-control-panel { padding: 0.65rem 0.85rem; margin-bottom: 0.85rem; }
+  .units-accordion-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; min-height: 44px; background: transparent; border: none;
+    color: var(--text-primary); padding: 0.15rem 0; cursor: pointer; gap: 0.5rem; text-align: left;
+  }
+  .units-summary-left { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1; }
+  .units-summary-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--brand-primary); flex-shrink: 0;
+  }
+  .units-summary-text {
+    font-size: 0.86rem; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .units-summary-action {
+    display: inline-flex; align-items: center; gap: 0.25rem;
+    font-size: 0.82rem; font-weight: 600; color: var(--brand-primary);
+    flex-shrink: 0; white-space: nowrap;
+  }
+  .units-accordion-chevron { transition: transform 0.2s ease; }
+  .units-control-panel.is-expanded .units-accordion-chevron { transform: rotate(180deg); }
+  .units-accordion-body {
+    display: none; margin-top: 0.75rem; padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color);
+  }
+  .units-control-panel.is-expanded .units-accordion-body {
+    display: block; animation: fadeIn 0.2s ease-out;
+  }
+  .units-control-selectors { grid-template-columns: 1fr; gap: 0.75rem; }
+  #lookup-search-input,
+  #lookup-cat-select,
+  #lookup-qty-select { min-height: 44px; }
+
+  /* 7.2 Mobile M1 Visual Order (Converter-First) */
+  .units-split-grid { display: flex; flex-direction: column; align-items: stretch; gap: 0.85rem; }
+  .units-info-card { order: 1; padding: 0.9rem 1rem; }
+  #lookup-desc-box { font-size: 0.84rem; line-height: 1.5; }
+  .units-right-col { order: 2; position: static; }
+  .units-table-card {
+    order: 3; padding: 0; background: transparent; border: none; box-shadow: none;
+  }
+  .units-table-header { padding: 0 0.15rem; margin-bottom: 0.65rem; }
+
+  /* 7.3 Table-to-Card Transformation */
+  #section-units .sticky-table-wrapper {
+    max-height: none; overflow: visible; border: none; background: transparent;
+  }
+  #section-units .unit-table { display: block; width: 100%; min-width: 0 !important; }
+  #section-units .unit-table thead { display: none; }
+  #section-units .unit-table tbody { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; }
+  #section-units .unit-table tbody tr {
+    display: grid; grid-template-columns: 1fr auto;
+    grid-template-areas: "unit sys" "factor factor" "desc desc" "action action";
+    gap: 0.4rem 0.6rem; width: 100%; box-sizing: border-box; background: var(--bg-card);
+    border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.95rem;
+  }
+  #section-units .unit-table tbody tr:has(td[colspan]) { display: block; text-align: center; }
+  #section-units .unit-table td {
+    display: block; width: auto !important; min-width: 0 !important; max-width: none !important;
+    padding: 0 !important; border: none !important; text-align: left !important;
+  }
+  #section-units .unit-table td.col-unit {
+    grid-area: unit; font-size: 0.98rem; color: var(--text-primary); align-self: center;
+  }
+  #section-units .unit-table td.col-sys {
+    grid-area: sys; justify-self: end; align-self: center;
+  }
+  #section-units .unit-table td.col-factor { grid-area: factor; font-size: 0.85rem; }
+  #section-units .unit-table td.col-desc { grid-area: desc; }
+  #section-units .unit-desc-full {
+    display: block !important; font-size: 0.83rem; line-height: 1.5; color: var(--text-secondary);
+  }
+  #section-units .unit-desc-popover-wrapper { display: none !important; }
+  #section-units .unit-table td.col-action { grid-area: action; margin-top: 0.25rem; }
+  #section-units .unit-table .btn-apply-conv {
+    width: 100%; min-height: 44px !important;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.86rem !important; font-weight: 600;
+  }
+
+  /* 7.4 Touch Targets */
+  #conv-input-value,
+  #conv-from-unit,
+  #conv-to-unit,
+  #btn-swap-conv-units { min-height: 44px; }
+  #btn-swap-conv-units { width: 44px; height: 44px; }
+}
+
+/* 8. Light Mode Polish */
+html:not(.dark) #section-units .badge-system.badge-space {
+  background: rgba(2, 132, 199, 0.12); color: #0369a1; border-color: rgba(2, 132, 199, 0.26);
+}
+html:not(.dark) #section-units .badge-system.badge-si {
+  background: rgba(5, 150, 105, 0.12); color: #047857; border-color: rgba(5, 150, 105, 0.26);
+}
+html:not(.dark) #section-units .badge-system.badge-cgs {
+  background: rgba(124, 58, 237, 0.12); color: #6d28d9; border-color: rgba(124, 58, 237, 0.26);
+}
+html:not(.dark) .units-converter-card,
+html:not(.dark) .units-control-panel,
+html:not(.dark) .units-info-card,
+html:not(.dark) .units-table-card { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); }
+
+@media (max-width: 768px) {
+  html:not(.dark) .units-table-card { box-shadow: none; }
+  html:not(.dark) #section-units .unit-table tbody tr {
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  }
+}

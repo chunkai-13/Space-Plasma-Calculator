@@ -1,8 +1,8 @@
-const CACHE_NAME = 'plasma-calc-v6.5';
+const CACHE_NAME = 'plasma-calc-v6.6';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=6.5',
+  './styles.css?v=6.6',
   './css/base.css?v=4.4',
   './css/layout.css?v=6.3',
   './css/components.css?v=4.4',
@@ -12,9 +12,10 @@ const ASSETS = [
   './css/modern-ui.css?v=5.3',
   './css/presets-layout.css?v=6.4',
   './css/presets-mobile.css?v=6.5',
+  './css/units-layout.css?v=6.6',
   './css/responsive.css?v=6.3',
   './constants.js?v=4.4',
-  './js/i18n.js?v=6.5',
+  './js/i18n.js?v=6.6',
   './js/app-state-store.js?v=6.1',
   './js/plasma-core.js?v=4.4',
   './js/unit-system-engine.js?v=6.0',
@@ -32,7 +33,7 @@ const ASSETS = [
   './js/builder-cards-list.js?v=4.4',
   './js/builder-preview.js?v=6.3',
   './js/tab-builder.js?v=6.3',
-  './js/tab-lookup.js?v=6.3',
+  './js/tab-lookup.js?v=6.6',
   './js/tab-equations.js?v=6.5',
   './js/preset-state-manager.js?v=6.5',
   './js/app-ui.js?v=6.3',

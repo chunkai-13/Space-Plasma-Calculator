@@ -167,7 +167,11 @@ const I18N = {
     fromLabel: "來源數值與單位：",
     toLabel: "目標單位：",
     calcConvert: "換算結果：",
-    conversionMultiplierText: "換算倍率:"
+    conversionMultiplierText: "換算倍率:",
+    btnCopyResult: "複製",
+    btnSwapUnits: "互換來源與目標單位",
+    unitsSiBasePrefix: "SI 基準：",
+    unitsCountSuffix: " 種單位"
   },
   en: {
     appTitle: "Space Plasma Physics Calculator & Units Manual",
@@ -333,7 +337,11 @@ const I18N = {
     fromLabel: "Source Value & Unit:",
     toLabel: "Target Unit:",
     calcConvert: "Conversion Result:",
-    conversionMultiplierText: "Factor:"
+    conversionMultiplierText: "Factor:",
+    btnCopyResult: "Copy",
+    btnSwapUnits: "Swap source and target units",
+    unitsSiBasePrefix: "SI Base: ",
+    unitsCountSuffix: " units"
   }
 };
 
