@@ -188,19 +188,20 @@ class UnitSystemEngine {
         formattedFactor: "1",
         fromUnit: fromUnit || { id: fromUnitId, toBaseSI: 1, system: "Unknown" },
         toUnit: toUnit || { id: toUnitId, toBaseSI: 1, system: "Unknown" },
+        fromSymbol: fromUnit ? this.getUnitSymbol(fromUnit, true) : fromUnitId,
+        toSymbol: toUnit ? this.getUnitSymbol(toUnit, true) : toUnitId,
         quantity: targetQty,
         isExact: true
       };
     }
 
-    const valSI = safeNum * fromUnit.toBaseSI;
-    const converted = valSI / toUnit.toBaseSI;
-    const factor = fromUnit.toBaseSI / toUnit.toBaseSI;
+    const factor = this.cleanFloat(fromUnit.toBaseSI / toUnit.toBaseSI);
+    const converted = this.cleanFloat(safeNum * factor);
 
     const formattedValue = this.formatValue(converted);
     const formattedFactor = (Math.abs(factor) < 1e-3 || Math.abs(factor) >= 1e5)
       ? factor.toExponential(5)
-      : factor.toString();
+      : Number(factor.toPrecision(10)).toString();
 
     const isExact = (fromUnit.id === toUnit.id) || (
       factor > 0 && Math.abs(Math.log10(factor) - Math.round(Math.log10(factor))) < 1e-9
@@ -213,9 +214,34 @@ class UnitSystemEngine {
       formattedFactor: formattedFactor,
       fromUnit: fromUnit,
       toUnit: toUnit,
+      fromSymbol: this.getUnitSymbol(fromUnit, true),
+      toSymbol: this.getUnitSymbol(toUnit, true),
       quantity: targetQty,
       isExact: isExact
     };
+  }
+
+  /**
+   * 清理 IEEE-754 二進位浮點數計算誤差
+   * @param {number} val - 數值
+   * @returns {number} 清理後之精確數值
+   */
+  static cleanFloat(val) {
+    if (typeof val !== "number" || !isFinite(val) || val === 0) return val || 0;
+    return Number(val.toPrecision(12));
+  }
+
+  /**
+   * 取得適合 UI 顯示之單位符號（避免直接洩漏內部 unit.id 如 mV_per_m）
+   * @param {Object} unit - 單位定義物件
+   * @param {boolean} [isZh=true] - 是否為繁體中文語系
+   * @returns {string} 單位符號字串
+   */
+  static getUnitSymbol(unit, isZh = true) {
+    if (!unit) return "";
+    if (unit.symbol) return unit.symbol;
+    const raw = isZh ? (unit.labelZh || unit.label || unit.id || "") : (unit.labelEn || unit.label || unit.id || "");
+    return raw.split(" (")[0].trim() || unit.id || "";
   }
 
   /**
@@ -226,15 +252,16 @@ class UnitSystemEngine {
    */
   static formatValue(val, options = {}) {
     if (typeof val !== "number" || isNaN(val)) return "0";
-    if (val === 0) return "0";
+    const cleaned = this.cleanFloat(val);
+    if (cleaned === 0) return "0";
 
-    const absVal = Math.abs(val);
+    const absVal = Math.abs(cleaned);
     const precision = options.precision || 5;
 
     if (absVal < 1e-4 || absVal >= 1e6) {
-      return val.toExponential(precision);
+      return cleaned.toExponential(precision);
     }
-    return val.toLocaleString(undefined, { maximumFractionDigits: precision });
+    return cleaned.toLocaleString(undefined, { maximumFractionDigits: precision });
   }
 
   /**

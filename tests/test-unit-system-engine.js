@@ -87,6 +87,57 @@ assert(UnitSystemEngine.detectUnitSystem("T (Tesla)") === "SI", "T 應偵測為 
 assert(UnitSystemEngine.detectUnitSystem("無因次比值") === "Dimensionless", "無因次比值應偵測為 Dimensionless");
 print("[✓] Test 8: 單位制度自動偵測 (detectUnitSystem) 通過");
 
+// Test 9: IEEE-754 浮點精度雜訊消除全量驗證
+var resUtNt = UnitSystemEngine.convert(1, "uT", "nT", "magnetic_field");
+assert(resUtNt.formattedFactor === "1000", "uT -> nT 換算倍率應為 '1000'，實際為: " + resUtNt.formattedFactor);
+assert(resUtNt.formattedValue === "1,000" || resUtNt.formattedValue === "1000", "1 uT 應顯示 '1,000' 或 '1000'，實際為: " + resUtNt.formattedValue);
+
+var resNtUt = UnitSystemEngine.convert(1, "nT", "uT", "magnetic_field");
+assert(resNtUt.formattedFactor === "0.001", "nT -> uT 換算倍率應為 '0.001'，實際為: " + resNtUt.formattedFactor);
+
+var resGUt = UnitSystemEngine.convert(1, "G", "uT", "magnetic_field");
+assert(resGUt.formattedFactor === "100", "G -> uT 換算倍率應為 '100'，實際為: " + resGUt.formattedFactor);
+
+var resUtG = UnitSystemEngine.convert(1, "uT", "G", "magnetic_field");
+assert(resUtG.formattedFactor === "0.01", "uT -> G 換算倍率應為 '0.01'，實際為: " + resUtG.formattedFactor);
+
+var resNpaPpa = UnitSystemEngine.convert(1, "nPa", "pPa", "plasma_pressure");
+assert(resNpaPpa.formattedFactor === "1000", "nPa -> pPa 換算倍率應為 '1000'，實際為: " + resNpaPpa.formattedFactor);
+
+var resKevEv = UnitSystemEngine.convert(1, "keV", "eV", "energy");
+assert(resKevEv.formattedFactor === "1000", "keV -> eV 換算倍率應為 '1000'，實際為: " + resKevEv.formattedFactor);
+
+PHYSICAL_QUANTITIES.forEach(function(q) {
+  q.units.forEach(function(uFrom) {
+    q.units.forEach(function(uTo) {
+      var r = UnitSystemEngine.convert(1, uFrom.id, uTo.id, q.id);
+      assert(!/999999|000000[1-9]/.test(r.formattedFactor), q.id + " " + uFrom.id + "->" + uTo.id + " formattedFactor 含浮點雜訊: " + r.formattedFactor);
+      assert(!/999999|000000[1-9]/.test(r.formattedValue), q.id + " " + uFrom.id + "->" + uTo.id + " formattedValue 含浮點雜訊: " + r.formattedValue);
+    });
+  });
+});
+print("[✓] Test 9: IEEE-754 浮點精度雜訊消除全量驗證通過");
+
+// Test 10: 全資料庫單位顯示符號完整性驗證
+assert(UnitSystemEngine.getUnitSymbol(UnitSystemEngine.findUnit("mV_per_m", "electric_field").unit, true) === "mV/m", "mV_per_m 應顯示為 mV/m");
+assert(UnitSystemEngine.getUnitSymbol(UnitSystemEngine.findUnit("V_per_m", "electric_field").unit, true) === "V/m", "V_per_m 應顯示為 V/m");
+assert(UnitSystemEngine.getUnitSymbol(UnitSystemEngine.findUnit("uT", "magnetic_field").unit, true) === "μT", "uT 應顯示為 μT");
+assert(UnitSystemEngine.getUnitSymbol(UnitSystemEngine.findUnit("cm_minus3", "number_density").unit, true) === "cm⁻³", "cm_minus3 應顯示為 cm⁻³");
+assert(UnitSystemEngine.getUnitSymbol(UnitSystemEngine.findUnit("km_per_s", "velocity").unit, true) === "km/s", "km_per_s 應顯示為 km/s");
+assert(UnitSystemEngine.getUnitSymbol(UnitSystemEngine.findUnit("erg_per_cm2_s", "poynting_flux").unit, true) === "erg/(cm²·s)", "erg_per_cm2_s 應顯示為 erg/(cm²·s)");
+assert(UnitSystemEngine.getUnitSymbol(UnitSystemEngine.findUnit("speed_of_light", "velocity").unit, true) === "c", "speed_of_light 應顯示為 c");
+
+PHYSICAL_QUANTITIES.forEach(function(q) {
+  q.units.forEach(function(u) {
+    [true, false].forEach(function(isZh) {
+      var sym = UnitSystemEngine.getUnitSymbol(u, isZh);
+      assert(sym.length > 0, q.id + "." + u.id + " 顯示符號不可為空");
+      assert(!/_per_|_minus|speed_of_light|A_m2|^gamma$|^u[TVAW]$/.test(sym), q.id + "." + u.id + " 洩漏原始 ID: " + sym);
+    });
+  });
+});
+print("[✓] Test 10: 全資料庫單位顯示符號完整性驗證通過");
+
 print("==================================================");
-print(" ALL 8 TESTS PASSED PERFECTLY!");
+print(" ALL 10 TESTS PASSED PERFECTLY!");
 print("==================================================");

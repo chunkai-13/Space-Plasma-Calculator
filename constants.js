@@ -184,7 +184,7 @@ const PHYSICAL_QUANTITIES = [
     nameZh: "數密度 (數目密度)",
     nameEn: "Number Density (n)",
     dimension: [0, -3, 0, 0, 0],
-    baseUnitSI: "m^-3",
+    baseUnitSI: "m⁻³",
     units: [
       { id: "m_minus3", labelZh: "m⁻³ (每立方公尺)", labelEn: "m⁻³ (per m³)", label: "m⁻³ (每立方公尺)", system: "SI", toBaseSI: 1, descZh: "1 m⁻³", descEn: "1 m⁻³", desc: "1 m⁻³" },
       { id: "cm_minus3", labelZh: "cm⁻³ (#/cc, 每立方公分)", labelEn: "cm⁻³ (#/cc, per cm³)", label: "cm⁻³ (#/cc, 每立方公分)", system: "Space", toBaseSI: 1e6, descZh: "太陽風 1 AU 約 5 cm⁻³；電離層可達 10⁶ cm⁻³", descEn: "Solar wind at 1 AU ~5 cm⁻³; ionosphere up to 10⁶ cm⁻³", desc: "太陽風 1 AU 約 5 cm⁻³；電離層可達 10⁶ cm⁻³" }
@@ -274,7 +274,7 @@ const PHYSICAL_QUANTITIES = [
     nameZh: "電流密度",
     nameEn: "Current Density (J)",
     dimension: [0, -2, 0, 1, 0],
-    baseUnitSI: "A/m^2",
+    baseUnitSI: "A/m²",
     units: [
       { id: "A_per_m2", labelZh: "A/m² (安培/平方公尺)", labelEn: "A/m² (Amperes/m²)", label: "A/m² (安培/平方公尺)", system: "SI", toBaseSI: 1, descZh: "SI 導出單位", descEn: "SI derived unit", desc: "SI 導出單位" },
       { id: "uA_per_m2", labelZh: "μA/m² (微安/平方公尺)", labelEn: "μA/m² (Microamperes/m²)", label: "μA/m² (微安/平方公尺)", system: "Space", toBaseSI: 1e-6, descZh: "極光場向電流 (Birkeland currents) 常用單位", descEn: "Common unit for Birkeland field-aligned currents", desc: "極光場向電流 (Birkeland currents) 常用單位" },
@@ -328,7 +328,7 @@ const PHYSICAL_QUANTITIES = [
     nameZh: "坡印廷能通量 (能流密度)",
     nameEn: "Poynting Flux (S)",
     dimension: [1, 0, -3, 0, 0],
-    baseUnitSI: "W/m^2",
+    baseUnitSI: "W/m²",
     units: [
       { id: "W_per_m2", labelZh: "W/m² (瓦特/平方公尺)", labelEn: "W/m² (Watts/m²)", label: "W/m² (瓦特/平方公尺)", system: "SI", toBaseSI: 1, descZh: "SI 能流密度單位", descEn: "SI energy flux density unit", desc: "SI 能流密度單位" },
       { id: "mW_per_m2", labelZh: "mW/m² (毫瓦/平方公尺)", labelEn: "mW/m² (Milliwatts/m²)", label: "mW/m² (毫瓦/平方公尺)", system: "Space", toBaseSI: 1e-3, descZh: "極區電離層電磁能量輸入常用單位", descEn: "Common unit for auroral ionospheric energy input", desc: "極區電離層電磁能量輸入常用單位" },

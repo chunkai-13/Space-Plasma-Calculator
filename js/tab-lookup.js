@@ -462,15 +462,21 @@ class LookupTabController {
           toUnit: { id: this.convToUnit.value }
         };
 
+    const isZh = (this.app ? this.app.currentLang : "zh") === "zh";
+    const getSym = (u) => (typeof UnitSystemEngine !== "undefined")
+      ? UnitSystemEngine.getUnitSymbol(u, isZh)
+      : (((isZh ? (u?.labelZh || u?.label) : (u?.labelEn || u?.label)) || u?.id || "").split(" (")[0].trim());
+    const fromSym = getSym(res.fromUnit);
+    const toSym = getSym(res.toUnit);
+
     if (this.convResultDisplay) {
-      this.convResultDisplay.textContent = `${res.formattedValue} ${res.toUnit.id}`;
+      this.convResultDisplay.textContent = `${res.formattedValue} ${toSym}`;
     }
-    this.btnCopyConv?.setAttribute("data-copy-text", `${res.formattedValue} ${res.toUnit.id}`);
+    this.btnCopyConv?.setAttribute("data-copy-text", `${res.formattedValue} ${toSym}`);
     if (this.convFactorDisplay) {
-      const isZh = (this.app ? this.app.currentLang : "zh") === "zh";
       const dict = (typeof I18N !== "undefined" && I18N[isZh ? "zh" : "en"]) || {};
       const convMultText = dict.conversionMultiplierText || (isZh ? "換算倍率:" : "Factor:");
-      this.convFactorDisplay.innerHTML = `1 ${res.fromUnit.id} = <strong>${res.formattedFactor}</strong> ${res.toUnit.id} (${convMultText} ${res.formattedFactor})`;
+      this.convFactorDisplay.innerHTML = `1 ${fromSym} = <strong>${res.formattedFactor}</strong> ${toSym} (${convMultText} ${res.formattedFactor})`;
     }
   }
 }

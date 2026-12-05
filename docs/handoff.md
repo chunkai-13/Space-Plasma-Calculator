@@ -1,6 +1,6 @@
 # 太空電漿物理計算與單位查詢工具 交接文檔（Handoff Documentation）
 
-文件版本：v6.6  
+文件版本：v6.7  
 更新日期：2026-12-05  
 專案儲存庫：chunkai-13/Space-Plasma-Calculator (main branch)
 
@@ -182,7 +182,7 @@ Space Plasma Calculator/
 
 ---
 
-## 四、 核心模組檔案行數稽核（截至 v6.6）
+## 四、 核心模組檔案行數稽核（截至 v6.7）
 
 依據 `./scripts/check-line-counts.sh` 執行結果，全專案 41 個原始碼與測試檔案均完全合規：
 
@@ -208,14 +208,14 @@ Space Plasma Calculator/
 | `js/i18n.js` | 350 | 500 | 合格 OK |
 | `js/plasma-core.js` | 484 | 500 | 合格 OK |
 | `js/app-state-store.js` | 324 | 500 | 合格 OK |
-| `js/unit-system-engine.js` | 415 | 500 | 合格 OK |
+| `js/unit-system-engine.js` | 442 | 500 | 合格 OK |
 | `js/equation-solver.js` | 281 | 500 | 合格 OK |
 | `js/formula-ast-engine.js` | 447 | 500 | 合格 OK |
 | `js/equations-particle.js` | 333 | 500 | 合格 OK |
 | `js/equations-mhd-waves.js` | 295 | 500 | 合格 OK |
 | `js/equations-kinetic-shocks.js` | 351 | 500 | 合格 OK |
 | `js/tab-equations.js` | 407 | 500 | 合格 OK |
-| `js/tab-lookup.js` | 476 | 500 | 合格 OK |
+| `js/tab-lookup.js` | 482 | 500 | 合格 OK |
 | `js/preset-state-manager.js` | 309 | 500 | 合格 OK |
 | `js/app-ui.js` | 385 | 500 | 合格 OK |
 | `js/calculator-core.js` | 366 | 500 | 合格 OK |
@@ -227,7 +227,7 @@ Space Plasma Calculator/
 | `js/tab-builder.js` | 214 | 500 | 合格 OK |
 | `tests/test-formula-ast-engine.js` | 115 | 500 | 合格 OK |
 | `tests/test-equation-solver.js` | 86 | 500 | 合格 OK |
-| `tests/test-unit-system-engine.js` | 92 | 500 | 合格 OK |
+| `tests/test-unit-system-engine.js` | 143 | 500 | 合格 OK |
 | `tests/test-app-state-store.js` | 117 | 500 | 合格 OK |
 
 ---
@@ -253,7 +253,8 @@ Space Plasma Calculator/
 * **v6.3**：執行端到端全面測試缺陷修復。修復語系切換時 `BuilderTabController` 缺失 `render()` 之未捕獲例外，保證多語系訂閱與動態視圖完整更新；徹底消除自訂運算工作台原生 `alert("DIMENSION_MISMATCH")`，依 ADR-005 轉為頁面內結構化非阻塞錯誤卡片並更新 Headless 測試；修復方程式速算庫輔助單位標籤洩漏 `[undefined]`；修復即時單位換算器缺少 `conversionMultiplierText` 洩漏 `(undefined ...)`；修復自訂工作台頂部因次狀態標籤未連動 AST 匹配物理量問題；補強行動端（$\le 375$ px）響應式排版（按鈕文字防垂直折行、環境預設快捷列橫向滾動支援）。全專案 38 個模組皆合規（$< 500$ 行），4 組單元測試共 33 項斷言全數通過。
 * **v6.4**：Desktop P0 Variant 1 雙欄科學儀表板、Formula Option A 統一 KaTeX 多行排版與自動縮放、Category Option 1 對稱分類與方程式選單、Stitch `DESIGN.md` 設計系統抽離。
 * **v6.5**：Mobile P0 M3 原生操作介面（固定底部導覽列 Bottom Tab Bar、頂部行內摺疊查詢面板與髒狀態圓點連動、統一字級與色彩之多行 KaTeX 公式區內嵌 M2 式置中物理解說、`inputmode="decimal"` 數字鍵盤、橫向滑動貼齊結果輪播與分頁圓點/計數器、`sw.js` 升級至 `plasma-calc-v6.5`）。
-* **v6.6（當前版本）**：P1「單位與常數手冊（/units）」桌面端 D1 雙欄儀表板與行動端 M1 卡片架構（對稱搜尋與選單、黏滯換算器含互換與複製鈕、行動端行內摺疊選單與規格表卡片化、`sw.js` 升級至 `plasma-calc-v6.6`）。
+* **v6.6**：P1「單位與常數手冊（/units）」桌面端 D1 雙欄儀表板與行動端 M1 卡片架構（對稱搜尋與選單、黏滯換算器含互換與複製鈕、行動端行內摺疊選單與規格表卡片化、`sw.js` 升級至 `plasma-calc-v6.6`）。
+* **v6.7（當前版本）**：修復即時單位換算器兩項顯示缺陷。於 `UnitSystemEngine` 新增 `cleanFloat()` 消除十進位冪次換算之 IEEE-754 浮點數尾數雜訊（如 `999.9999999999999`）；新增 `getUnitSymbol()` 修正 `tab-lookup.js` 直接洩漏內部 `unit.id` 之問題（涵蓋 10 項物理量共 28 個單位如 `mV_per_m`、`uT`、`cm_minus3`）；統一 `constants.js` 內 `baseUnitSI` 上標格式（`m⁻³`、`A/m²`、`W/m²`）；於 `tests/test-unit-system-engine.js` 擴充 Test 9 與 Test 10 全資料庫配對與符號完整性回歸測試（4 套套件共 35 項測試全數通過），並將 `sw.js` 升級至 `plasma-calc-v6.7`。
 
 ---
 
