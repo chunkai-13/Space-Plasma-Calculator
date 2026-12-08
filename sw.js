@@ -1,4 +1,4 @@
-const CACHE_NAME = 'plasma-calc-v6.7';
+const CACHE_NAME = 'plasma-calc-v6.8';
 const ASSETS = [
   './',
   './index.html',
@@ -40,11 +40,15 @@ const ASSETS = [
   './app.js?v=6.3',
   './katex/katex.min.js?v=4.4',
   './katex/katex.min.css?v=4.4',
-  './icon.png',
-  './icon-192.png',
-  './icon-512.png',
-  './favicon.png',
-  './manifest.json'
+  './icon.png?v=6.8',
+  './apple-touch-icon.png?v=6.8',
+  './icon-192.png?v=6.8',
+  './icon-512.png?v=6.8',
+  './favicon.png?v=6.8',
+  './favicon-32.png?v=6.8',
+  './favicon-16.png?v=6.8',
+  './favicon.ico?v=6.8',
+  './manifest.json?v=6.8'
 ];
 
 self.addEventListener('install', (e) => {

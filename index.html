@@ -6,9 +6,12 @@
   <title>太空電漿物理計算與單位查詢工具 | Space Plasma Calculator</title>
   
   <!-- App 圖示與 PWA 配置 -->
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.8">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=6.8">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=6.8">
+  <link rel="shortcut icon" href="favicon.ico?v=6.8">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.8">
+  <link rel="manifest" href="manifest.json?v=6.8">
   <meta name="theme-color" content="#090d16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,7 +27,7 @@
   <!-- 頂部導覽列 -->
   <header class="navbar">
     <div class="nav-brand">
-      <img src="icon.png" alt="App Icon" class="brand-icon">
+      <img src="icon.png?v=6.8" alt="App Icon" class="brand-icon">
       <span class="brand-title" data-i18n="appTitle">太空電漿物理計算與單位查詢工具</span>
     </div>
     <div class="nav-controls">
@@ -367,7 +370,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=6.7').then(reg => {
+        navigator.serviceWorker.register('sw.js?v=6.8').then(reg => {
           reg.update();
         }).catch(() => {});
 
