@@ -1,8 +1,8 @@
-const CACHE_NAME = 'plasma-calc-v6.9';
+const CACHE_NAME = 'plasma-calc-v6.10';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=6.9',
+  './styles.css?v=6.10',
   './css/base.css?v=4.4',
   './css/layout.css?v=6.3',
   './css/components.css?v=4.4',
@@ -13,7 +13,7 @@ const ASSETS = [
   './css/presets-layout.css?v=6.4',
   './css/presets-mobile.css?v=6.5',
   './css/units-layout.css?v=6.6',
-  './css/builder-layout.css?v=6.9',
+  './css/builder-layout.css?v=6.10',
   './css/responsive.css?v=6.3',
   './constants.js?v=6.7',
   './js/i18n.js?v=6.9',

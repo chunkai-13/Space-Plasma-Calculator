@@ -301,7 +301,7 @@
   }
 
   #builder-result-card {
-    order: 4;
+    display: none;
     padding: 0.95rem;
   }
 
@@ -341,7 +341,7 @@
     position: fixed;
     left: 0;
     right: 0;
-    bottom: calc(61px + env(safe-area-inset-bottom));
+    bottom: calc(63px + env(safe-area-inset-bottom));
     z-index: 55;
     padding: 0.55rem 0.9rem;
     background: var(--bg-surface);
@@ -430,10 +430,11 @@
   }
 
   #builder-result-card.is-mobile-sheet-open {
+    display: block;
     position: fixed;
     left: 0.65rem;
     right: 0.65rem;
-    bottom: calc(128px + env(safe-area-inset-bottom));
+    bottom: calc(130px + env(safe-area-inset-bottom));
     max-height: 55vh;
     overflow-y: auto;
     z-index: 56;
