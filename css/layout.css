@@ -65,6 +65,28 @@
   background: var(--border-color);
 }
 
+/* 統一線條風格圖示尺寸與垂直置中 */
+.ui-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  display: block;
+  flex-shrink: 0;
+}
+
+.btn-ctrl .icon,
+.tab-btn .tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.tab-btn .tab-icon .ui-icon {
+  width: 1.12rem;
+  height: 1.12rem;
+}
+
 /* 主要容器 (考慮底部 Home Indicator 橫條安全區域) */
 .app-container {
   max-width: 1080px;

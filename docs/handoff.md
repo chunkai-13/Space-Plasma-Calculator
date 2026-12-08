@@ -1,6 +1,6 @@
 # 太空電漿物理計算與單位查詢工具 交接文檔（Handoff Documentation）
 
-文件版本：v6.10  
+文件版本：v6.11  
 更新日期：2026-12-09  
 專案儲存庫：chunkai-13/Space-Plasma-Calculator (main branch)
 
@@ -190,20 +190,20 @@ Space Plasma Calculator/
 
 ---
 
-## 四、 核心模組檔案行數稽核（截至 v6.10）
+## 四、 核心模組檔案行數稽核（截至 v6.11）
 
 依據 `./scripts/check-line-counts.sh` 執行結果，全專案 42 個原始碼與測試檔案均完全合規：
 
 | 檔案名稱 | 當前行數 | 規範上限 | 狀態 |
 | :--- | :--- | :--- | :--- |
-| `app.js` | 363 | 500 | 合格 OK |
+| `app.js` | 365 | 500 | 合格 OK |
 | `calculator.js` | 71 | 500 | 合格 OK |
 | `constants.js` | 357 | 500 | 合格 OK |
 | `equations.js` | 19 | 500 | 合格 OK |
 | `styles.css` | 14 | 500 | 合格 OK |
 | `sw.js` | 94 | 500 | 合格 OK |
 | `css/base.css` | 80 | 500 | 合格 OK |
-| `css/layout.css` | 132 | 500 | 合格 OK |
+| `css/layout.css` | 154 | 500 | 合格 OK |
 | `css/components.css` | 473 | 500 | 合格 OK |
 | `css/builder.css` | 327 | 500 | 合格 OK |
 | `css/builder-cards.css` | 335 | 500 | 合格 OK |
@@ -211,9 +211,9 @@ Space Plasma Calculator/
 | `css/lookup-equations.css` | 440 | 500 | 合格 OK |
 | `css/modern-ui.css` | 484 | 500 | 合格 OK |
 | `css/presets-layout.css` | 249 | 500 | 合格 OK |
-| `css/presets-mobile.css` | 340 | 500 | 合格 OK |
+| `css/presets-mobile.css` | 345 | 500 | 合格 OK |
 | `css/units-layout.css` | 279 | 500 | 合格 OK |
-| `css/responsive.css` | 376 | 500 | 合格 OK |
+| `css/responsive.css` | 382 | 500 | 合格 OK |
 | `js/i18n.js` | 364 | 500 | 合格 OK |
 | `js/plasma-core.js` | 484 | 500 | 合格 OK |
 | `js/app-state-store.js` | 324 | 500 | 合格 OK |
@@ -266,7 +266,8 @@ Space Plasma Calculator/
 * **v6.7**：修復即時單位換算器兩項顯示缺陷。於 `UnitSystemEngine` 新增 `cleanFloat()` 消除十進位冪次換算之 IEEE-754 浮點數尾數雜訊（如 `999.9999999999999`）；新增 `getUnitSymbol()` 修正 `tab-lookup.js` 直接洩漏內部 `unit.id` 之問題（涵蓋 10 項物理量共 28 個單位如 `mV_per_m`、`uT`、`cm_minus3`）；統一 `constants.js` 內 `baseUnitSI` 上標格式（`m⁻³`、`A/m²`、`W/m²`）；於 `tests/test-unit-system-engine.js` 擴充 Test 9 與 Test 10 全資料庫配對與符號完整性回歸測試（4 套套件共 35 項測試全數通過），並將 `sw.js` 升級至 `plasma-calc-v6.7`。
 * **v6.8**：依據全新設計稿全面更新網站與 PWA 圖示資產。產生圓形透明去背之瀏覽器分頁 Favicon（`favicon-16.png`、`favicon-32.png`、`favicon.png`、`favicon.ico`），其餘導覽列品牌圖示（`icon.png`）、iOS 主畫面圖示（`apple-touch-icon.png`）及 PWA 清單圖示（`icon-192.png`、`icon-512.png`）維持正方形；同步更新 `index.html`、`manifest.json` 與 `sw.js`（`plasma-calc-v6.8`）。
 * **v6.9**：實作 P2「自訂運算工作台（`/builder`）」桌面端 D1 與行動端 M1+M3 介面重構（`ADR-015`）。桌面端採 `55fr / 45fr` 雙欄科學儀表板（右欄黏滯常駐），並實作 `fitFormulaToContainer()` 讓長公式自動等比縮放完整呈現；行動端採 M1 行內摺疊範例/LaTeX 面板、`inputmode="decimal"` 數字鍵盤，並於底部導覽列上方常駐 M3 即時結果摘要條（支援即時重算、單鍵切換制度與點擊展開詳細結果滑出面板），`sw.js` 升級至 `plasma-calc-v6.9`。
-* **v6.10（當前版本）**：隱藏行動版（`<= 768px`）垂直流程中之重複 `#builder-result-card` 卡片，僅保留底部常駐即時結果條（`#builder-mobile-result-bar`）與點擊「詳細」後開啟之滑出式結果面板；同步微調底部結果條定位（`bottom: calc(63px + env(safe-area-inset-bottom))`）消除與導覽列邊界交疊，並將 `sw.js` 升級至 `plasma-calc-v6.10`。
+* **v6.10**：隱藏行動版（`<= 768px`）垂直流程中之重複 `#builder-result-card` 卡片，僅保留底部常駐即時結果條（`#builder-mobile-result-bar`）與點擊「詳細」後開啟之滑出式結果面板；同步微調底部結果條定位（`bottom: calc(63px + env(safe-area-inset-bottom))`）消除與導覽列邊界交疊，並將 `sw.js` 升級至 `plasma-calc-v6.10`。
+* **v6.11（當前版本）**：統一三大分頁導覽列（`#tab-btn-presets`、`#tab-btn-builder`、`#tab-btn-units`）與頂部深淺色切換鈕（`#theme-toggle-btn`）之圖示風格，全面以等線寬極簡線條內嵌 SVG（`24x24` 網格、`stroke-width="1.85"`、`currentColor` 繼承）取代原系統彩色 Emoji，並於 `css/layout.css`、`css/presets-mobile.css`、`css/responsive.css` 統一 `.ui-icon` 尺寸與置中對齊，將 `sw.js` 升級至 `plasma-calc-v6.11`。
 
 ---
 

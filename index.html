@@ -19,7 +19,7 @@
 
   <!-- 樣式表與 KaTeX 數學排版庫 -->
   <link rel="stylesheet" href="katex/katex.min.css?v=5.0">
-  <link rel="stylesheet" href="styles.css?v=6.10">
+  <link rel="stylesheet" href="styles.css?v=6.11">
   <script src="katex/katex.min.js?v=5.0"></script>
 </head>
 <body>
@@ -32,7 +32,7 @@
     </div>
     <div class="nav-controls">
       <button type="button" class="btn-ctrl" id="theme-toggle-btn" title="切換深色/淺色模式">
-        <span class="icon">☀️</span>
+        <span class="icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
         <span class="theme-text">淺色模式</span>
       </button>
       <button type="button" class="btn-ctrl" id="lang-toggle-btn" title="Switch Language">
@@ -47,13 +47,13 @@
     <!-- 三大分頁切換列 (預設啟用方程式速算庫) -->
     <nav class="tabs-header" id="main-tabs-nav" role="tablist" aria-label="工作區導覽">
       <button type="button" class="tab-btn nav-item active" data-tab="presets" id="tab-btn-presets" role="tab" aria-controls="section-presets" aria-selected="true" tabindex="0">
-        <span class="tab-icon" aria-hidden="true">📐</span> <span class="tab-label-full" data-i18n="tabEq">方程式速算庫</span><span class="tab-label-short" data-i18n="tabEqShort">速算</span>
+        <span class="tab-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6V5a1 1 0 0 0-1-1H6l6.5 8L6 20h11a1 1 0 0 0 1-1v-1"/></svg></span> <span class="tab-label-full" data-i18n="tabEq">方程式速算庫</span><span class="tab-label-short" data-i18n="tabEqShort">速算</span>
       </button>
       <button type="button" class="tab-btn nav-item" data-tab="builder" id="tab-btn-builder" role="tab" aria-controls="section-builder" aria-selected="false" tabindex="-1">
-        <span class="tab-icon" aria-hidden="true">⚡</span> <span class="tab-label-full" data-i18n="tabCalc">自訂運算工作台</span><span class="tab-label-short" data-i18n="tabCalcShort">工作台</span>
+        <span class="tab-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><rect x="8" y="6.5" width="8" height="3" rx="0.75"/><path d="M8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/></svg></span> <span class="tab-label-full" data-i18n="tabCalc">自訂運算工作台</span><span class="tab-label-short" data-i18n="tabCalcShort">工作台</span>
       </button>
       <button type="button" class="tab-btn nav-item" data-tab="units" id="tab-btn-units" role="tab" aria-controls="section-units" aria-selected="false" tabindex="-1">
-        <span class="tab-icon" aria-hidden="true">📖</span> <span class="tab-label-full" data-i18n="tabLookup">單位與常數手冊</span><span class="tab-label-short" data-i18n="tabLookupShort">手冊</span>
+        <span class="tab-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span> <span class="tab-label-full" data-i18n="tabLookup">單位與常數手冊</span><span class="tab-label-short" data-i18n="tabLookupShort">手冊</span>
       </button>
     </nav>
 
@@ -411,7 +411,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=6.10').then(reg => {
+        navigator.serviceWorker.register('sw.js?v=6.11').then(reg => {
           reg.update();
         }).catch(() => {});
 
@@ -463,6 +463,6 @@
   <script src="js/app-ui.js?v=6.3"></script>
 
   <!-- 總調度入口 -->
-  <script src="app.js?v=6.3"></script>
+  <script src="app.js?v=6.11"></script>
 </body>
 </html>

@@ -57,6 +57,11 @@
     line-height: 1;
   }
 
+  #main-tabs-nav.tabs-header .tab-btn .tab-icon .ui-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
   #main-tabs-nav.tabs-header .tab-label-full {
     display: none;
   }

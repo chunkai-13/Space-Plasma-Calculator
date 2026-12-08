@@ -340,6 +340,12 @@
     flex-shrink: 0;
   }
 
+  #theme-toggle-btn {
+    min-width: 34px;
+    min-height: 34px;
+    justify-content: center;
+  }
+
   #theme-toggle-btn .theme-text {
     display: none;
   }
