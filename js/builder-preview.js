@@ -176,15 +176,23 @@ class BuilderPreviewUI {
     };
 
     if (this.calculator.tokens.length === 0) {
+      this.interactiveFormulaContainer.classList.add("is-empty");
+      this.interactiveFormulaContainer.classList.remove("is-overflow-fallback");
+      this.interactiveFormulaContainer.style.height = "";
       const slot = createCaretSlot({ scope: "root", index: 0 }, true);
       const emptyHint = document.createElement("span");
       emptyHint.style.color = "var(--text-muted)";
-      emptyHint.style.fontSize = "0.95rem";
+      emptyHint.style.fontSize = "0.92rem";
       emptyHint.textContent = dict.emptyExpression;
       this.interactiveFormulaContainer.appendChild(slot);
       this.interactiveFormulaContainer.appendChild(emptyHint);
     } else {
-      renderTokensSequence(this.calculator.tokens, eqRep.displayElements, "root", null, null, this.interactiveFormulaContainer);
+      this.interactiveFormulaContainer.classList.remove("is-empty");
+      const track = document.createElement("div");
+      track.className = "builder-formula-track";
+      renderTokensSequence(this.calculator.tokens, eqRep.displayElements, "root", null, null, track);
+      this.interactiveFormulaContainer.appendChild(track);
+      this.fitFormulaToContainer();
     }
 
     if (this.previewCursorHint) {
@@ -220,9 +228,13 @@ class BuilderPreviewUI {
       `;
     }
 
-    if (!this.dimStatusBadge) return;
+    if (!this.dimStatusBadge) {
+      this.syncLiveResult();
+      return;
+    }
     if (this.app && this.app.modernUI) {
       this.app.modernUI.updateDimensionBadge();
+      this.syncLiveResult();
       return;
     }
 
@@ -267,9 +279,100 @@ class BuilderPreviewUI {
       this.dimStatusBadge.textContent = e.message;
       if (this.mismatchWarningCard) this.mismatchWarningCard.style.display = "none";
     }
+    this.syncLiveResult();
+  }
+
+  fitFormulaToContainer() {
+    const container = this.interactiveFormulaContainer;
+    if (!container || container.classList.contains("is-empty")) return;
+    requestAnimationFrame(() => {
+      const track = container.querySelector(".builder-formula-track");
+      if (!track) return;
+      track.style.transform = "";
+      container.style.height = "";
+      container.classList.remove("is-overflow-fallback");
+      const availW = container.clientWidth - 20;
+      const contentW = track.scrollWidth;
+      const contentH = track.scrollHeight;
+      if (availW <= 0 || contentW <= 0) return;
+      if (contentW > availW) {
+        const scale = Math.max(0.42, Math.min(1, availW / contentW));
+        track.style.transform = `scale(${scale.toFixed(4)})`;
+        container.style.height = `${Math.max(64, Math.ceil(contentH * scale) + 22)}px`;
+        if (contentW * scale > availW + 2) container.classList.add("is-overflow-fallback");
+      }
+    });
+  }
+
+  syncLiveResult() {
+    if (!this.calculator || this.calculator.tokens.length === 0) {
+      this.renderResultBox(null);
+      return;
+    }
+    const checked = document.querySelector("input[name='display-system']:checked");
+    const sys = checked ? checked.value : "Space";
+    try {
+      const res = this.calculator.compute();
+      if (res && res.hasError) {
+        this.renderResultBox(res);
+      } else {
+        const formatted = typeof this.calculator.formatResult === "function" ? this.calculator.formatResult(sys) : res;
+        this.renderResultBox(formatted || res);
+      }
+    } catch (err) {
+      this.renderResultBox({
+        hasError: true,
+        warningTitleZh: "運算評估異常",
+        warningTitleEn: "Evaluation Error",
+        mismatchDetails: [err.message],
+        adviceZh: "請檢查算式結構是否有未閉合括號或非法組合。",
+        adviceEn: "Please check your formula syntax and bracket balance."
+      });
+    }
+  }
+
+  updateMobileDockedBar(res) {
+    const valEl = document.getElementById("mobile-dock-val");
+    const subEl = document.getElementById("mobile-dock-sub");
+    const sysBtn = document.getElementById("btn-mobile-dock-sys");
+    if (!valEl || !subEl) return;
+
+    const isZh = this.app.currentLang === "zh";
+    const dict = (typeof I18N !== "undefined" && I18N[this.app.currentLang]) || {};
+    const checked = document.querySelector("input[name='display-system']:checked");
+    const activeSys = (res && res.system) || (checked ? checked.value : "Space");
+    if (sysBtn) sysBtn.textContent = `${activeSys} ▾`;
+
+    valEl.classList.remove("is-error", "is-empty");
+    if (!res) {
+      valEl.textContent = "--";
+      valEl.classList.add("is-empty");
+      subEl.textContent = dict.builderDockEmptySub || (isZh ? "點選範例或符號以開始計算" : "Pick a preset or symbol to compute");
+      return;
+    }
+    if (res.hasError) {
+      valEl.classList.add("is-error");
+      valEl.textContent = dict.builderDockError || (isZh ? "因次衝突" : "Dim Mismatch");
+      subEl.textContent = (res.mismatchDetails && res.mismatchDetails[0]) || (isZh ? res.warningTitleZh : res.warningTitleEn);
+      return;
+    }
+
+    const fmtVal = Math.abs(res.value) < 1e-3 || Math.abs(res.value) >= 1e5
+      ? res.value.toExponential(4)
+      : res.value.toLocaleString(undefined, { maximumFractionDigits: 4 });
+    const rawSI = Math.abs(res.rawSI) < 1e-3 || Math.abs(res.rawSI) >= 1e5
+      ? res.rawSI.toExponential(3)
+      : res.rawSI.toLocaleString(undefined, { maximumFractionDigits: 3 });
+    const unitLabel = isZh ? (res.unitLabelZh || res.unitLabel) : (res.unitLabelEn || res.unitLabel);
+    const shortUnit = (unitLabel || "").split(" (")[0];
+    const qName = isZh ? res.quantityNameZh : res.quantityNameEn;
+
+    valEl.textContent = `${fmtVal} ${shortUnit}`.trim();
+    subEl.textContent = `${qName} · SI: ${rawSI} ${res.baseUnitSI || ""}`.trim();
   }
 
   renderResultBox(res) {
+    this.updateMobileDockedBar(res);
     if (!this.resultOutputBox) return;
 
     const isZh = this.app.currentLang === "zh";

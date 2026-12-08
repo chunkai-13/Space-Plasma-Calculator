@@ -19,7 +19,7 @@
 
   <!-- 樣式表與 KaTeX 數學排版庫 -->
   <link rel="stylesheet" href="katex/katex.min.css?v=5.0">
-  <link rel="stylesheet" href="styles.css?v=6.6">
+  <link rel="stylesheet" href="styles.css?v=6.9">
   <script src="katex/katex.min.js?v=5.0"></script>
 </head>
 <body>
@@ -141,42 +141,30 @@
       </div>
     </section>
 
-    <!-- 分頁二：自訂運算工作台 (Custom Builder) -->
+    <!-- 分頁二：自訂運算工作台 (Custom Builder — P2 Desktop D1 + Mobile M1/M3) -->
     <section class="tab-content tab-pane" id="section-builder" data-tab-pane="builder" role="tabpanel" aria-labelledby="tab-btn-builder">
-      <div class="card">
-        <h2 class="card-title" data-i18n="builderTitle">自訂運算工作台</h2>
-        <p class="card-desc" data-i18n="builderDesc">自由組合物理量與常數，支援所見即所得點擊游標定位與 LaTeX 快捷語法雙軌輸入，即時因次檢驗。</p>
+      <!-- 頂部控制列：經典範例與 LaTeX 快捷輸入（Mobile M1 可摺疊） -->
+      <div class="builder-control-panel" id="builder-control-panel">
+        <button type="button" class="builder-accordion-toggle" id="builder-accordion-toggle" aria-expanded="false" aria-controls="builder-accordion-body">
+          <span class="builder-summary-left">
+            <span class="builder-summary-dot" id="builder-summary-dot" aria-hidden="true"></span>
+            <span class="builder-summary-text" id="builder-summary-text">尚未選擇範例 · LaTeX</span>
+          </span>
+          <span class="builder-summary-action">
+            <span id="builder-accordion-action-label" data-i18n="builderPresetToggle">範例</span>
+            <span class="builder-accordion-chevron" aria-hidden="true">▾</span>
+          </span>
+        </button>
 
-        <!-- 經典預設範例按鈕列 -->
-        <div class="presets-bar">
-          <span data-i18n="presetLabel">快速帶入經典範例：</span>
-          <button type="button" class="preset-btn" data-preset="presetPB" data-i18n="presetPB">磁壓力 (B² / 2μ₀)</button>
-          <button type="button" class="preset-btn" data-preset="presetTotalP" data-i18n="presetTotalP">總壓力 (P_th + P_B)</button>
-          <button type="button" class="preset-btn" data-preset="presetBracket" data-i18n="presetBracket">巢狀括號 [ (P_B) + P_th ]</button>
-          <button type="button" class="preset-btn" data-preset="presetBeta" data-i18n="presetBeta">電漿 Beta (nkT / P_B)</button>
-          <button type="button" class="preset-btn" data-preset="presetVA" data-i18n="presetVA">阿爾芬速度 (B / √(μ₀ ρ))</button>
-        </div>
-
-        <!-- 雙模公式輸入區 (WYSIWYG KaTeX + Quick LaTeX) -->
-        <div class="dual-mode-box">
-          <div class="equation-preview-board">
-            <div class="preview-header">
-              <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                <span class="preview-title" data-i18n="previewTitle">目前建構的方程式：</span>
-                <div class="history-ctrl-group">
-                  <button type="button" class="btn-history" id="btn-undo" title="上一步 (Command + Z)" data-i18n="btnUndo" disabled>↶ 上一步</button>
-                  <button type="button" class="btn-history" id="btn-redo" title="下一步 (Command + Shift + Z)" data-i18n="btnRedo" disabled>↷ 下一步</button>
-                </div>
-              </div>
-              <span class="dim-status-badge dim-badge-modern valid" id="dim-status-badge">因次檢驗就緒</span>
-            </div>
-            <!-- 點擊聚焦方程式可視化看板 -->
-            <div class="interactive-formula-container" id="interactive-formula-container">
-              <div class="preview-formula-math" id="preview-formula-math">--</div>
-            </div>
-            <div class="preview-cursor-hint" id="preview-cursor-hint" data-i18n="previewCursorTip">
-              💡 點擊上方公式的任何符號前後或分式的分子/分母格，即可將光標移至該處插入新項目。
-            </div>
+        <div class="builder-accordion-body" id="builder-accordion-body">
+          <!-- 經典預設範例按鈕列 -->
+          <div class="presets-bar">
+            <span data-i18n="presetLabel">快速帶入經典範例：</span>
+            <button type="button" class="preset-btn" data-preset="presetPB" data-i18n="presetPB">磁壓力 (B² / 2μ₀)</button>
+            <button type="button" class="preset-btn" data-preset="presetTotalP" data-i18n="presetTotalP">總壓力 (P_th + P_B)</button>
+            <button type="button" class="preset-btn" data-preset="presetBracket" data-i18n="presetBracket">巢狀括號 [ (P_B) + P_th ]</button>
+            <button type="button" class="preset-btn" data-preset="presetBeta" data-i18n="presetBeta">電漿 Beta (nkT / P_B)</button>
+            <button type="button" class="preset-btn" data-preset="presetVA" data-i18n="presetVA">阿爾芬速度 (B / √(μ₀ ρ))</button>
           </div>
 
           <!-- LaTeX 快速輸入列 -->
@@ -186,85 +174,138 @@
             <button type="button" id="btn-parse-latex" class="btn-parse-latex" data-i18n="btnParseLatex">解析套用</button>
           </div>
         </div>
+      </div>
 
-        <!-- 單位不符警示橫幅 -->
-        <div class="mismatch-warning-card" id="mismatch-warning-card" style="display: none;"></div>
+      <!-- 主體單一 DOM 雙欄網格 (Desktop D1 55fr/45fr；Mobile M1 垂直流) -->
+      <div class="builder-split-grid">
+        <!-- 左欄：分類符號盤 + 多項式項目清單 -->
+        <div class="builder-left-col">
+          <!-- 收合式標籤分類符號庫 (Categorized Pill Tabs) -->
+          <div class="symbol-pill-panel">
+            <div class="symbol-tab-nav" id="symbol-tab-nav">
+              <button type="button" class="symbol-tab-btn active" data-sym-cat="const" data-i18n="symTabConst">物理常數 (Constants)</button>
+              <button type="button" class="symbol-tab-btn" data-sym-cat="field" data-i18n="symTabField">場量 (Fields)</button>
+              <button type="button" class="symbol-tab-btn" data-sym-cat="fluid" data-i18n="symTabFluid">流體與動力學量 (Fluids)</button>
+              <button type="button" class="symbol-tab-btn" data-sym-cat="op" data-i18n="symTabOp">運算結構 (Operators)</button>
+            </div>
+            <div class="symbol-pills-row" data-sym-cat="const">
+              <button type="button" class="symbol-pill" data-sym-type="constant" data-sym-id="e"><strong>e</strong> <span data-i18n="symConstE">基本電荷</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="constant" data-sym-id="me"><strong>m_e</strong> <span data-i18n="symConstMe">電子質量</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="constant" data-sym-id="mp"><strong>m_p</strong> <span data-i18n="symConstMp">質子質量</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="constant" data-sym-id="eps0"><strong>ε₀</strong> <span data-i18n="symConstEps0">介電常數</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="constant" data-sym-id="mu0"><strong>μ₀</strong> <span data-i18n="symConstMu0">磁導率</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="constant" data-sym-id="kB"><strong>k_B</strong> <span data-i18n="symConstKb">玻茲曼常數</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="constant" data-sym-id="c"><strong>c</strong> <span data-i18n="symConstC">光速</span></button>
+            </div>
+            <div class="symbol-pills-row" data-sym-cat="field" style="display: none;">
+              <button type="button" class="symbol-pill" data-sym-type="quantity" data-sym-id="magnetic_field"><strong>B</strong> <span data-i18n="symFieldB">磁場強度</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="quantity" data-sym-id="electric_field"><strong>E</strong> <span data-i18n="symFieldE">電場強度</span></button>
+            </div>
+            <div class="symbol-pills-row" data-sym-cat="fluid" style="display: none;">
+              <button type="button" class="symbol-pill" data-sym-type="quantity" data-sym-id="density"><strong>n</strong> <span data-i18n="symFluidN">數密度</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="quantity" data-sym-id="temperature"><strong>T</strong> <span data-i18n="symFluidT">電漿溫度</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="quantity" data-sym-id="velocity"><strong>v</strong> <span data-i18n="symFluidV">粒子速度</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="quantity" data-sym-id="pressure"><strong>P</strong> <span data-i18n="symFluidP">電漿壓力</span></button>
+            </div>
+            <div class="symbol-pills-row" data-sym-cat="op" style="display: none;">
+              <button type="button" class="symbol-pill" data-sym-type="operator" data-sym-id="+"><strong>＋</strong> <span data-i18n="symOpAdd">加法</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="operator" data-sym-id="-"><strong>－</strong> <span data-i18n="symOpSub">減法</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="operator" data-sym-id="*"><strong>·</strong> <span data-i18n="symOpMul">乘法</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="operator" data-sym-id="/"><strong>/</strong> <span data-i18n="symOpDiv">除法</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="fraction" id="btn-add-fraction"><strong>⬚/⬚</strong> <span data-i18n="symOpFrac">分式</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="open_paren" id="btn-add-open-paren"><strong>(</strong> <span data-i18n="symOpOpenParen">開括號</span></button>
+              <button type="button" class="symbol-pill" data-sym-type="close_paren" id="btn-add-close-paren"><strong>)</strong> <span data-i18n="symOpCloseParen">閉括號</span></button>
+            </div>
+          </div>
 
-        <!-- 收合式標籤分類符號庫 (Categorized Pill Tabs) -->
-        <div class="symbol-pill-panel">
-          <div class="symbol-tab-nav" id="symbol-tab-nav">
-            <button type="button" class="symbol-tab-btn active" data-sym-cat="const" data-i18n="symTabConst">物理常數 (Constants)</button>
-            <button type="button" class="symbol-tab-btn" data-sym-cat="field" data-i18n="symTabField">場量 (Fields)</button>
-            <button type="button" class="symbol-tab-btn" data-sym-cat="fluid" data-i18n="symTabFluid">流體與動力學量 (Fluids)</button>
-            <button type="button" class="symbol-tab-btn" data-sym-cat="op" data-i18n="symTabOp">運算結構 (Operators)</button>
-          </div>
-          <div class="symbol-pills-row" data-sym-cat="const">
-            <button type="button" class="symbol-pill" data-sym-type="constant" data-sym-id="e"><strong>e</strong> <span data-i18n="symConstE">基本電荷</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="constant" data-sym-id="me"><strong>m_e</strong> <span data-i18n="symConstMe">電子質量</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="constant" data-sym-id="mp"><strong>m_p</strong> <span data-i18n="symConstMp">質子質量</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="constant" data-sym-id="eps0"><strong>ε₀</strong> <span data-i18n="symConstEps0">介電常數</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="constant" data-sym-id="mu0"><strong>μ₀</strong> <span data-i18n="symConstMu0">磁導率</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="constant" data-sym-id="kB"><strong>k_B</strong> <span data-i18n="symConstKb">玻茲曼常數</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="constant" data-sym-id="c"><strong>c</strong> <span data-i18n="symConstC">光速</span></button>
-          </div>
-          <div class="symbol-pills-row" data-sym-cat="field" style="display: none;">
-            <button type="button" class="symbol-pill" data-sym-type="quantity" data-sym-id="magnetic_field"><strong>B</strong> <span data-i18n="symFieldB">磁場強度</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="quantity" data-sym-id="electric_field"><strong>E</strong> <span data-i18n="symFieldE">電場強度</span></button>
-          </div>
-          <div class="symbol-pills-row" data-sym-cat="fluid" style="display: none;">
-            <button type="button" class="symbol-pill" data-sym-type="quantity" data-sym-id="density"><strong>n</strong> <span data-i18n="symFluidN">數密度</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="quantity" data-sym-id="temperature"><strong>T</strong> <span data-i18n="symFluidT">電漿溫度</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="quantity" data-sym-id="velocity"><strong>v</strong> <span data-i18n="symFluidV">粒子速度</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="quantity" data-sym-id="pressure"><strong>P</strong> <span data-i18n="symFluidP">電漿壓力</span></button>
-          </div>
-          <div class="symbol-pills-row" data-sym-cat="op" style="display: none;">
-            <button type="button" class="symbol-pill" data-sym-type="operator" data-sym-id="+"><strong>＋</strong> <span data-i18n="symOpAdd">加法</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="operator" data-sym-id="-"><strong>－</strong> <span data-i18n="symOpSub">減法</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="operator" data-sym-id="*"><strong>·</strong> <span data-i18n="symOpMul">乘法</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="operator" data-sym-id="/"><strong>/</strong> <span data-i18n="symOpDiv">除法</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="fraction" id="btn-add-fraction"><strong>⬚/⬚</strong> <span data-i18n="symOpFrac">分式</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="open_paren" id="btn-add-open-paren"><strong>(</strong> <span data-i18n="symOpOpenParen">開括號</span></button>
-            <button type="button" class="symbol-pill" data-sym-type="close_paren" id="btn-add-close-paren"><strong>)</strong> <span data-i18n="symOpCloseParen">閉括號</span></button>
+          <!-- 多項式詳細參數卡片清單 -->
+          <div class="card builder-terms-card">
+            <div class="terms-section">
+              <div class="terms-section-header">
+                <h3 class="terms-section-title" data-i18n="itemsListTitle">多項式項目清單</h3>
+                <button type="button" class="btn-toggle-all btn-copy-chip" id="btn-collapse-all" data-i18n="collapseAll">全部收合</button>
+              </div>
+              <div class="terms-container" id="terms-container"></div>
+            </div>
           </div>
         </div>
 
-        <!-- 多項式詳細參數卡片清單 (支援個別數值輸入、單位選擇、次方與移動刪除) -->
-        <div class="terms-section" style="margin-top: 1.25rem;">
-          <div class="terms-section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-            <h3 class="terms-section-title" data-i18n="itemsListTitle" style="font-size: 1rem; font-weight: 600; color: var(--text-secondary); margin: 0;">多項式項目清單</h3>
-            <button type="button" class="btn-toggle-all btn-copy-chip" id="btn-collapse-all" data-i18n="collapseAll">全部收合</button>
-          </div>
-          <div class="terms-container" id="terms-container"></div>
-        </div>
+        <!-- 右欄：黏滯即時公式舞台 + 操作列 + 多制度結果輸出 -->
+        <div class="builder-right-col">
+          <div class="card builder-stage-card">
+            <div class="equation-preview-board">
+              <div class="preview-header">
+                <div class="preview-header-left">
+                  <span class="preview-title" data-i18n="previewTitle">目前建構的方程式：</span>
+                  <div class="history-ctrl-group">
+                    <button type="button" class="btn-history" id="btn-undo" title="上一步 (Command + Z)" data-i18n="btnUndo" disabled>↶ 上一步</button>
+                    <button type="button" class="btn-history" id="btn-redo" title="下一步 (Command + Shift + Z)" data-i18n="btnRedo" disabled>↷ 下一步</button>
+                  </div>
+                </div>
+                <span class="dim-status-badge dim-badge-modern valid" id="dim-status-badge">因次檢驗就緒</span>
+              </div>
+              <!-- 點擊聚焦方程式可視化看板（支援自動等比縮放） -->
+              <div class="interactive-formula-container" id="interactive-formula-container">
+                <div class="preview-formula-math" id="preview-formula-math">--</div>
+              </div>
+              <div class="preview-cursor-hint" id="preview-cursor-hint" data-i18n="previewCursorTip">
+                💡 點擊上方公式的任何符號前後或分式的分子/分母格，即可將光標移至該處插入新項目。
+              </div>
+            </div>
 
-        <!-- 運算執行按鈕列 -->
-        <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
-          <button type="button" class="btn btn-large" id="btn-equal" data-i18n="btnEqual" style="flex: 2;">＝ 計算結果</button>
-          <button type="button" class="btn btn-secondary btn-danger-text" id="btn-clear-terms" data-i18n="btnClear" style="flex: 1;">清空全部</button>
+            <!-- 單位不符警示橫幅 -->
+            <div class="mismatch-warning-card" id="mismatch-warning-card" style="display: none;"></div>
+
+            <!-- 運算執行按鈕列 -->
+            <div class="builder-actions-row">
+              <button type="button" class="btn btn-large" id="btn-equal" data-i18n="btnEqual">＝ 計算結果</button>
+              <button type="button" class="btn btn-secondary btn-danger-text" id="btn-clear-terms" data-i18n="btnClear">清空全部</button>
+            </div>
+          </div>
+
+          <!-- 計算結果輸出區塊（Mobile 可滑出為底部詳細面板） -->
+          <div class="result-card" id="builder-result-card">
+            <div class="builder-sheet-header">
+              <span class="builder-sheet-title" data-i18n="resultTitle">計算結果輸出</span>
+              <button type="button" class="btn-close-sheet" id="btn-close-builder-sheet" aria-label="關閉詳細結果">✕</button>
+            </div>
+            <div class="result-sys-selector">
+              <span class="sys-label" data-i18n="outputSystem">輸出制度：</span>
+              <div class="radio-group">
+                <label>
+                  <input type="radio" name="display-system" value="Space" checked>
+                  <span data-i18n="sysSpace">太空常用制 (Space)</span>
+                </label>
+                <label>
+                  <input type="radio" name="display-system" value="SI">
+                  <span data-i18n="sysSI">國際單位制 (SI)</span>
+                </label>
+                <label>
+                  <input type="radio" name="display-system" value="CGS">
+                  <span data-i18n="sysCGS">高斯制 (CGS)</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="result-output-box"></div>
+          </div>
         </div>
       </div>
 
-      <!-- 計算結果輸出區塊 -->
-      <div class="result-card">
-        <div class="result-sys-selector">
-          <span class="sys-label" data-i18n="outputSystem">輸出制度：</span>
-          <div class="radio-group">
-            <label>
-              <input type="radio" name="display-system" value="Space" checked>
-              <span data-i18n="sysSpace">太空常用制 (Space)</span>
-            </label>
-            <label>
-              <input type="radio" name="display-system" value="SI">
-              <span data-i18n="sysSI">國際單位制 (SI)</span>
-            </label>
-            <label>
-              <input type="radio" name="display-system" value="CGS">
-              <span data-i18n="sysCGS">高斯制 (CGS)</span>
-            </label>
-          </div>
+      <!-- Mobile M3：詳細面板背景遮罩與底部常駐即時結果摘要條 -->
+      <div class="builder-sheet-backdrop" id="builder-sheet-backdrop" aria-hidden="true"></div>
+      <div class="builder-mobile-result-bar" id="builder-mobile-result-bar" role="region" aria-label="即時計算結果摘要">
+        <div class="dock-result-info">
+          <div class="dock-result-val font-mono" id="mobile-dock-val">--</div>
+          <div class="dock-result-sub" id="mobile-dock-sub" data-i18n="builderDockEmptySub">點選範例或符號以開始計算</div>
         </div>
-
-        <div id="result-output-box"></div>
+        <div class="dock-result-actions">
+          <button type="button" class="dock-sys-btn" id="btn-mobile-dock-sys" title="切換輸出制度">Space ▾</button>
+          <button type="button" class="dock-expand-btn" id="btn-mobile-dock-expand" aria-expanded="false" aria-controls="builder-result-card">
+            <span id="mobile-dock-expand-label" data-i18n="builderDockExpand">詳細</span>
+            <span class="dock-expand-arrow" aria-hidden="true">▴</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -370,7 +411,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=6.8').then(reg => {
+        navigator.serviceWorker.register('sw.js?v=6.9').then(reg => {
           reg.update();
         }).catch(() => {});
 
@@ -387,7 +428,7 @@
 
   <!-- 基礎常量、多語系字典、全域狀態庫與單位常數深模組 (Unit System Engine) -->
   <script src="constants.js?v=6.7"></script>
-  <script src="js/i18n.js?v=6.6"></script>
+  <script src="js/i18n.js?v=6.9"></script>
   <script src="js/app-state-store.js?v=6.1"></script>
   <script src="js/plasma-core.js?v=4.4"></script>
   <script src="js/unit-system-engine.js?v=6.7"></script>
@@ -408,10 +449,10 @@
   <script src="calculator.js?v=5.8"></script>
 
   <!-- 分頁控制器模組 -->
-  <script src="js/builder-cards-items.js?v=4.4"></script>
-  <script src="js/builder-cards-list.js?v=4.4"></script>
-  <script src="js/builder-preview.js?v=6.3"></script>
-  <script src="js/tab-builder.js?v=6.3"></script>
+  <script src="js/builder-cards-items.js?v=6.9"></script>
+  <script src="js/builder-cards-list.js?v=6.9"></script>
+  <script src="js/builder-preview.js?v=6.9"></script>
+  <script src="js/tab-builder.js?v=6.9"></script>
   <script src="js/tab-lookup.js?v=6.7"></script>
   <script src="js/tab-equations.js?v=6.5"></script>
 

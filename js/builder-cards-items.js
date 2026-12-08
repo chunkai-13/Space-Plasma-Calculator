@@ -98,7 +98,7 @@ class BuilderCardsItemsUI {
           ${!isOpen ? `
           <div class="form-group flex-half" style="min-width: 100px;">
             <label class="form-label">${dict.bracketPower}</label>
-            <input type="number" step="any" class="form-input term-sub-power-input" value="${subTerm.power !== undefined ? subTerm.power : 1}">
+            <input type="number" step="any" inputmode="decimal" class="form-input term-sub-power-input" value="${subTerm.power !== undefined ? subTerm.power : 1}">
           </div>
           ` : ''}
         </div>
@@ -189,7 +189,7 @@ class BuilderCardsItemsUI {
         ${subTerm.type === 'quantity' ? `
         <div class="form-group flex-1">
           <label class="form-label">${dict.valLabel}</label>
-          <input type="number" step="any" class="form-input term-value-input" value="${subTerm.numberValue !== undefined ? subTerm.numberValue : 10}">
+          <input type="number" step="any" inputmode="decimal" class="form-input term-value-input" value="${subTerm.numberValue !== undefined ? subTerm.numberValue : 10}">
         </div>
         ` : ''}
         <div class="form-group flex-1">
@@ -198,11 +198,11 @@ class BuilderCardsItemsUI {
         </div>
         <div class="form-group flex-half">
           <label class="form-label">${dict.coeffLabel}</label>
-          <input type="number" step="any" class="form-input term-mult-input" value="${subTerm.multiplier !== undefined ? subTerm.multiplier : 1}">
+          <input type="number" step="any" inputmode="decimal" class="form-input term-mult-input" value="${subTerm.multiplier !== undefined ? subTerm.multiplier : 1}">
         </div>
         <div class="form-group flex-half">
           <label class="form-label">${dict.powerLabel}</label>
-          <input type="number" step="any" class="form-input term-power-input" value="${subTerm.power !== undefined ? subTerm.power : 1}">
+          <input type="number" step="any" inputmode="decimal" class="form-input term-power-input" value="${subTerm.power !== undefined ? subTerm.power : 1}">
         </div>
       </div>
     `;

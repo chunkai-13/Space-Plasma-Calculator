@@ -210,11 +210,11 @@ class BuilderCardsListUI {
             <div style="display: flex; gap: 1rem; align-items: center; padding-top: 0.25rem; flex-wrap: wrap;">
               <div class="form-group flex-half" style="min-width: 140px;">
                 <label class="form-label">${dict.fracMultiplier}</label>
-                <input type="number" step="any" class="form-input term-frac-mult-input" value="${term.multiplier !== undefined ? term.multiplier : 1}">
+                <input type="number" step="any" inputmode="decimal" class="form-input term-frac-mult-input" value="${term.multiplier !== undefined ? term.multiplier : 1}">
               </div>
               <div class="form-group flex-half" style="min-width: 140px;">
                 <label class="form-label">${dict.fracPower}</label>
-                <input type="number" step="any" class="form-input term-frac-pwr-input" value="${term.power !== undefined ? term.power : 1}">
+                <input type="number" step="any" inputmode="decimal" class="form-input term-frac-pwr-input" value="${term.power !== undefined ? term.power : 1}">
               </div>
             </div>
           </div>
@@ -274,7 +274,7 @@ class BuilderCardsListUI {
             ${!isOpen ? `
             <div class="form-group flex-half" style="min-width: 120px;">
               <label class="form-label">${dict.bracketPower}</label>
-              <input type="number" step="any" class="form-input term-paren-power-input" value="${term.power !== undefined ? term.power : 1}">
+              <input type="number" step="any" inputmode="decimal" class="form-input term-paren-power-input" value="${term.power !== undefined ? term.power : 1}">
             </div>
             ` : ''}
           </div>
@@ -326,7 +326,7 @@ class BuilderCardsListUI {
           ${term.type === 'quantity' ? `
           <div class="form-group flex-1">
             <label class="form-label">${dict.valLabel}</label>
-            <input type="number" step="any" class="form-input term-value-input" value="${term.numberValue}">
+            <input type="number" step="any" inputmode="decimal" class="form-input term-value-input" value="${term.numberValue}">
           </div>
           ` : ''}
           <div class="form-group flex-1">
@@ -335,11 +335,11 @@ class BuilderCardsListUI {
           </div>
           <div class="form-group flex-half">
             <label class="form-label">${dict.coeffLabel}</label>
-            <input type="number" step="any" class="form-input term-mult-input" value="${term.multiplier}">
+            <input type="number" step="any" inputmode="decimal" class="form-input term-mult-input" value="${term.multiplier}">
           </div>
           <div class="form-group flex-half">
             <label class="form-label">${dict.powerLabel}</label>
-            <input type="number" step="any" class="form-input term-power-input" value="${term.power}">
+            <input type="number" step="any" inputmode="decimal" class="form-input term-power-input" value="${term.power}">
           </div>
         </div>
       `;

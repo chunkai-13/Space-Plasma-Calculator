@@ -15,12 +15,25 @@ class BuilderTabController {
     this.cardsListUI = new BuilderCardsListUI(this);
     this.cardsItemsUI = new BuilderCardsItemsUI(this);
 
+    this.activePresetKey = null;
+    this.isMobileAccordionOpen = false;
+    this.isMobileSheetOpen = false;
+
     this.initDOM();
     this.bindEvents();
+    this.updateMobileSummary();
+    if (this.previewUI) this.previewUI.updateEquationPreview();
 
     if (typeof AppStateStore !== "undefined") {
       AppStateStore.subscribeKey("lang", () => {
         this.render();
+      });
+      AppStateStore.subscribeKey("activeTab", (tab) => {
+        if (tab === "builder") {
+          this.previewUI?.fitFormulaToContainer();
+        } else {
+          this.toggleMobileResultSheet(false);
+        }
       });
     }
   }
@@ -43,6 +56,18 @@ class BuilderTabController {
     this.mismatchWarningCard = document.getElementById("mismatch-warning-card");
     this.previewCursorHint = document.getElementById("preview-cursor-hint");
     this.btnCollapseAll = document.getElementById("btn-collapse-all");
+    this.controlPanelEl = document.getElementById("builder-control-panel");
+    this.accordionToggleEl = document.getElementById("builder-accordion-toggle");
+    this.accordionActionLabelEl = document.getElementById("builder-accordion-action-label");
+    this.summaryDotEl = document.getElementById("builder-summary-dot");
+    this.summaryTextEl = document.getElementById("builder-summary-text");
+    this.resultCardEl = document.getElementById("builder-result-card");
+    this.sheetBackdropEl = document.getElementById("builder-sheet-backdrop");
+    this.btnCloseSheet = document.getElementById("btn-close-builder-sheet");
+    this.btnDockSys = document.getElementById("btn-mobile-dock-sys");
+    this.btnDockExpand = document.getElementById("btn-mobile-dock-expand");
+    this.dockExpandLabelEl = document.getElementById("mobile-dock-expand-label");
+    this.mobileDockBarEl = document.getElementById("builder-mobile-result-bar");
   }
 
   bindEvents() {
@@ -56,9 +81,13 @@ class BuilderTabController {
     // 清空全部
     if (this.btnClearTerms) {
       this.btnClearTerms.addEventListener("click", () => {
+        this.activePresetKey = null;
+        document.querySelectorAll("#section-builder .preset-btn").forEach(b => b.classList.remove("active"));
         this.calculator.clear();
         this.renderTermsList();
         this.renderResultBox(null);
+        this.updateMobileSummary();
+        this.toggleMobileResultSheet(false);
       });
     }
 
@@ -122,6 +151,14 @@ class BuilderTabController {
       });
     });
 
+    // Mobile M1 摺疊範例列與 M3 底部結果條互動
+    this.accordionToggleEl?.addEventListener("click", () => this.toggleMobileAccordion());
+    this.btnDockExpand?.addEventListener("click", () => this.toggleMobileResultSheet());
+    this.btnCloseSheet?.addEventListener("click", () => this.toggleMobileResultSheet(false));
+    this.sheetBackdropEl?.addEventListener("click", () => this.toggleMobileResultSheet(false));
+    this.btnDockSys?.addEventListener("click", () => this.cycleDisplaySystem());
+    window.addEventListener("resize", () => this.previewUI?.fitFormulaToContainer());
+
     // 鍵盤快捷鍵 (Command/Ctrl + Z / Shift+Z / Y)
     window.addEventListener("keydown", (e) => {
       // 若當前焦點在文字輸入框或文字區域中，允許原生文字撤銷/重做，不攔截預設事件
@@ -163,6 +200,11 @@ class BuilderTabController {
   }
 
   loadPreset(presetKey) {
+    this.activePresetKey = presetKey;
+    document.querySelectorAll("#section-builder .preset-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-preset") === presetKey);
+    });
+
     if (typeof this.calculator.loadPreset === "function") {
       this.calculator.loadPreset(presetKey);
     }
@@ -177,6 +219,63 @@ class BuilderTabController {
     if (this.app.modernUI) {
       this.app.modernUI.syncToLatexInput();
       this.app.modernUI.updateDimensionBadge();
+    }
+    this.updateMobileSummary();
+    if (window.innerWidth <= 768) {
+      this.toggleMobileAccordion(false);
+    }
+  }
+
+  toggleMobileAccordion(forceState) {
+    this.isMobileAccordionOpen = typeof forceState === "boolean" ? forceState : !this.isMobileAccordionOpen;
+    this.accordionToggleEl?.setAttribute("aria-expanded", String(this.isMobileAccordionOpen));
+    this.controlPanelEl?.classList.toggle("is-expanded", this.isMobileAccordionOpen);
+    this.updateMobileSummary();
+  }
+
+  toggleMobileResultSheet(forceState) {
+    this.isMobileSheetOpen = typeof forceState === "boolean" ? forceState : !this.isMobileSheetOpen;
+    this.resultCardEl?.classList.toggle("is-mobile-sheet-open", this.isMobileSheetOpen);
+    this.sheetBackdropEl?.classList.toggle("is-open", this.isMobileSheetOpen);
+    this.mobileDockBarEl?.classList.toggle("is-sheet-open", this.isMobileSheetOpen);
+    this.btnDockExpand?.setAttribute("aria-expanded", String(this.isMobileSheetOpen));
+    const isZh = this.app.currentLang === "zh";
+    const dict = (typeof I18N !== "undefined" && I18N[this.app.currentLang]) || {};
+    if (this.dockExpandLabelEl) {
+      this.dockExpandLabelEl.textContent = this.isMobileSheetOpen
+        ? (dict.builderDockCollapse || (isZh ? "收合" : "Hide"))
+        : (dict.builderDockExpand || (isZh ? "詳細" : "Details"));
+    }
+  }
+
+  cycleDisplaySystem() {
+    const order = ["Space", "SI", "CGS"];
+    const checked = document.querySelector("input[name='display-system']:checked");
+    const cur = checked ? checked.value : "Space";
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    const targetRadio = document.querySelector(`input[name='display-system'][value='${next}']`);
+    if (targetRadio) targetRadio.checked = true;
+    this.previewUI?.syncLiveResult();
+  }
+
+  updateMobileSummary() {
+    const isZh = this.app.currentLang === "zh";
+    const dict = (typeof I18N !== "undefined" && I18N[this.app.currentLang]) || {};
+    const hasTokens = this.calculator && this.calculator.tokens && this.calculator.tokens.length > 0;
+    if (this.summaryTextEl) {
+      if (this.activePresetKey && dict[this.activePresetKey]) {
+        this.summaryTextEl.textContent = `${dict[this.activePresetKey]} · LaTeX`;
+      } else if (hasTokens) {
+        this.summaryTextEl.textContent = isZh ? `自訂公式 (${this.calculator.tokens.length} 項) · LaTeX` : `Custom (${this.calculator.tokens.length} terms) · LaTeX`;
+      } else {
+        this.summaryTextEl.textContent = dict.builderMobileSummaryEmpty || (isZh ? "尚未選擇範例 · LaTeX" : "No preset selected · LaTeX");
+      }
+    }
+    this.summaryDotEl?.classList.toggle("is-active", hasTokens);
+    if (this.accordionActionLabelEl) {
+      this.accordionActionLabelEl.textContent = this.isMobileAccordionOpen
+        ? (dict.mobileFilterCollapse || (isZh ? "收合" : "Hide"))
+        : (dict.builderPresetToggle || (isZh ? "範例" : "Presets"));
     }
   }
 
@@ -196,6 +295,7 @@ class BuilderTabController {
     if (this.previewUI) {
       this.previewUI.updateEquationPreview();
     }
+    this.updateMobileSummary();
   }
 
   renderResultBox(res) {
@@ -205,6 +305,7 @@ class BuilderTabController {
 
   renderTermsList() {
     this.updateHistoryButtons();
+    this.updateMobileSummary();
     return this.cardsListUI.renderTermsList();
   }
 

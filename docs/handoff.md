@@ -1,7 +1,7 @@
 # 太空電漿物理計算與單位查詢工具 交接文檔（Handoff Documentation）
 
-文件版本：v6.7  
-更新日期：2026-12-05  
+文件版本：v6.9  
+更新日期：2026-12-08  
 專案儲存庫：chunkai-13/Space-Plasma-Calculator (main branch)
 
 ---
@@ -117,6 +117,13 @@
   2. **桌面端 D1 雙欄儀表板（`> 768px`）**：採用 `58fr / 42fr` 雙欄分割網格，左側承載物理量與常數查詢清單及規格表，右側配置 `position: sticky` 黏滯即時單位換算器（內建 `⇄` 單位互換按鈕與一鍵「複製」結果晶片）；分類與物理量下拉選單採 `38fr / 62fr` 對稱比例；五欄單位規格表依固定欄寬比例排版，消除桌面端橫向滾動條。
   3. **行動端 M1 卡片架構（`<= 768px`）**：延續 P0 M3 設計語言，複用 `#main-tabs-nav` 固定底部導覽列；頂部設置與 M3 一致之行內摺疊查詢面板（`#units-accordion-toggle`）；版面重排採「換算器優先（Converter-First）」置於首屏折線上方（Above the Fold），輸入框強制設定 `inputmode="decimal"`；規格表執行響應式表格轉卡片（Table-to-Card）轉換，將 `tbody tr` 轉為網格卡片並直接顯示完整 `.unit-desc-full` 說明文字，隱藏 `?` 問號彈窗與橫向滾動條，同時維持所有互動按鈕觸控熱區 `>= 44px`（符合 ADR-007 規範）。
 
+### ADR-015：自訂運算工作台桌面端 D1 雙欄等比縮放與行動端 M1+M3 底部結果條架構（v6.9）
+* **問題背景**：先前版本之自訂運算工作台將範例列、公式預覽、符號盤、參數清單與結果輸出縱向長條堆疊，桌面端編輯參數時無法即時對照公式與結果，且長公式容易折行或裁切；行動端在輸入參數時亦無法直接看見計算結果，必須反覆捲動頁面。
+* **架構決策**：
+  1. **桌面端 D1 雙欄工作台（`> 900px`，`css/builder-layout.css`）**：頂部配置全寬範例與 LaTeX 快捷輸入控制帶；下方採 `55fr / 45fr` 雙欄網格，左側承載分類符號盤與多項式項目清單，右側採 `position: sticky` 黏滯即時公式舞台、操作列與多制度結果輸出。
+  2. **公式預覽區自動等比縮放（`BuilderPreviewUI.fitFormulaToContainer()`）**：於 `#interactive-formula-container` 內包裹 `.builder-formula-track`，在公式變更、視窗縮放與分頁切換時透過 `requestAnimationFrame` 量測實際寬度並計算等比縮放係數 `scale`（最低 `0.42`），確保長複合公式完整呈現於可視範圍內而不折行或裁切。
+  3. **行動端 M1 佈局與 M3 底部常駐結果條（`<= 768px`）**：頂部採 M1 行內摺疊範例/LaTeX 面板（`#builder-accordion-toggle`），下方依序排列公式舞台、四欄符號盤與參數清單（輸入框全面強制 `inputmode="decimal"`）；每次變異即時觸發 `syncLiveResult()` 更新固定於底部導覽列上方之 M3 即時結果摘要條（`#builder-mobile-result-bar`），支援單鍵切換 `Space / SI / CGS` 制度並可點擊展開底部詳細結果滑出面板（`#builder-result-card.is-mobile-sheet-open`）。
+
 ---
 
 ## 三、 專案檔案清單與模組職責說明
@@ -143,6 +150,7 @@ Space Plasma Calculator/
 │   ├── components.css               # 卡片、按鈕、輸入框、徽章等基礎元件樣式
 │   ├── builder.css                  # 自訂工作台運算面板、工具列與 AST 畫布樣式
 │   ├── builder-cards.css            # 自訂工作台公式項卡片樣式
+│   ├── builder-layout.css           # 自訂工作台桌面端 D1 雙欄與行動端 M1+M3 底部結果條樣式
 │   ├── lookup-equations.css         # 方程式速算卡片、數量級標尺、單位手冊與微互動動畫
 │   ├── modern-ui.css                # 現代深色科技主題外觀、邊界錯誤震動動畫（shake）
 │   ├── presets-layout.css           # 方程式速算庫桌面端 Variant 1 雙欄科學儀表板排版樣式
@@ -182,9 +190,9 @@ Space Plasma Calculator/
 
 ---
 
-## 四、 核心模組檔案行數稽核（截至 v6.7）
+## 四、 核心模組檔案行數稽核（截至 v6.9）
 
-依據 `./scripts/check-line-counts.sh` 執行結果，全專案 41 個原始碼與測試檔案均完全合規：
+依據 `./scripts/check-line-counts.sh` 執行結果，全專案 42 個原始碼與測試檔案均完全合規：
 
 | 檔案名稱 | 當前行數 | 規範上限 | 狀態 |
 | :--- | :--- | :--- | :--- |
@@ -192,20 +200,21 @@ Space Plasma Calculator/
 | `calculator.js` | 71 | 500 | 合格 OK |
 | `constants.js` | 357 | 500 | 合格 OK |
 | `equations.js` | 19 | 500 | 合格 OK |
-| `styles.css` | 13 | 500 | 合格 OK |
-| `sw.js` | 89 | 500 | 合格 OK |
+| `styles.css` | 14 | 500 | 合格 OK |
+| `sw.js` | 94 | 500 | 合格 OK |
 | `css/base.css` | 80 | 500 | 合格 OK |
 | `css/layout.css` | 132 | 500 | 合格 OK |
 | `css/components.css` | 473 | 500 | 合格 OK |
 | `css/builder.css` | 327 | 500 | 合格 OK |
 | `css/builder-cards.css` | 335 | 500 | 合格 OK |
+| `css/builder-layout.css` | 486 | 500 | 合格 OK |
 | `css/lookup-equations.css` | 440 | 500 | 合格 OK |
 | `css/modern-ui.css` | 484 | 500 | 合格 OK |
 | `css/presets-layout.css` | 249 | 500 | 合格 OK |
 | `css/presets-mobile.css` | 340 | 500 | 合格 OK |
 | `css/units-layout.css` | 279 | 500 | 合格 OK |
 | `css/responsive.css` | 376 | 500 | 合格 OK |
-| `js/i18n.js` | 350 | 500 | 合格 OK |
+| `js/i18n.js` | 364 | 500 | 合格 OK |
 | `js/plasma-core.js` | 484 | 500 | 合格 OK |
 | `js/app-state-store.js` | 324 | 500 | 合格 OK |
 | `js/unit-system-engine.js` | 442 | 500 | 合格 OK |
@@ -223,8 +232,8 @@ Space Plasma Calculator/
 | `js/calculator-formatter.js` | 262 | 500 | 合格 OK |
 | `js/builder-cards-items.js` | 272 | 500 | 合格 OK |
 | `js/builder-cards-list.js` | 369 | 500 | 合格 OK |
-| `js/builder-preview.js` | 381 | 500 | 合格 OK |
-| `js/tab-builder.js` | 214 | 500 | 合格 OK |
+| `js/builder-preview.js` | 484 | 500 | 合格 OK |
+| `js/tab-builder.js` | 315 | 500 | 合格 OK |
 | `tests/test-formula-ast-engine.js` | 115 | 500 | 合格 OK |
 | `tests/test-equation-solver.js` | 86 | 500 | 合格 OK |
 | `tests/test-unit-system-engine.js` | 143 | 500 | 合格 OK |
@@ -254,15 +263,15 @@ Space Plasma Calculator/
 * **v6.4**：Desktop P0 Variant 1 雙欄科學儀表板、Formula Option A 統一 KaTeX 多行排版與自動縮放、Category Option 1 對稱分類與方程式選單、Stitch `DESIGN.md` 設計系統抽離。
 * **v6.5**：Mobile P0 M3 原生操作介面（固定底部導覽列 Bottom Tab Bar、頂部行內摺疊查詢面板與髒狀態圓點連動、統一字級與色彩之多行 KaTeX 公式區內嵌 M2 式置中物理解說、`inputmode="decimal"` 數字鍵盤、橫向滑動貼齊結果輪播與分頁圓點/計數器、`sw.js` 升級至 `plasma-calc-v6.5`）。
 * **v6.6**：P1「單位與常數手冊（/units）」桌面端 D1 雙欄儀表板與行動端 M1 卡片架構（對稱搜尋與選單、黏滯換算器含互換與複製鈕、行動端行內摺疊選單與規格表卡片化、`sw.js` 升級至 `plasma-calc-v6.6`）。
-* **v6.7（當前版本）**：修復即時單位換算器兩項顯示缺陷。於 `UnitSystemEngine` 新增 `cleanFloat()` 消除十進位冪次換算之 IEEE-754 浮點數尾數雜訊（如 `999.9999999999999`）；新增 `getUnitSymbol()` 修正 `tab-lookup.js` 直接洩漏內部 `unit.id` 之問題（涵蓋 10 項物理量共 28 個單位如 `mV_per_m`、`uT`、`cm_minus3`）；統一 `constants.js` 內 `baseUnitSI` 上標格式（`m⁻³`、`A/m²`、`W/m²`）；於 `tests/test-unit-system-engine.js` 擴充 Test 9 與 Test 10 全資料庫配對與符號完整性回歸測試（4 套套件共 35 項測試全數通過），並將 `sw.js` 升級至 `plasma-calc-v6.7`。
+* **v6.7**：修復即時單位換算器兩項顯示缺陷。於 `UnitSystemEngine` 新增 `cleanFloat()` 消除十進位冪次換算之 IEEE-754 浮點數尾數雜訊（如 `999.9999999999999`）；新增 `getUnitSymbol()` 修正 `tab-lookup.js` 直接洩漏內部 `unit.id` 之問題（涵蓋 10 項物理量共 28 個單位如 `mV_per_m`、`uT`、`cm_minus3`）；統一 `constants.js` 內 `baseUnitSI` 上標格式（`m⁻³`、`A/m²`、`W/m²`）；於 `tests/test-unit-system-engine.js` 擴充 Test 9 與 Test 10 全資料庫配對與符號完整性回歸測試（4 套套件共 35 項測試全數通過），並將 `sw.js` 升級至 `plasma-calc-v6.7`。
+* **v6.8**：依據全新設計稿全面更新網站與 PWA 圖示資產。產生圓形透明去背之瀏覽器分頁 Favicon（`favicon-16.png`、`favicon-32.png`、`favicon.png`、`favicon.ico`），其餘導覽列品牌圖示（`icon.png`）、iOS 主畫面圖示（`apple-touch-icon.png`）及 PWA 清單圖示（`icon-192.png`、`icon-512.png`）維持正方形；同步更新 `index.html`、`manifest.json` 與 `sw.js`（`plasma-calc-v6.8`）。
+* **v6.9（當前版本）**：實作 P2「自訂運算工作台（`/builder`）」桌面端 D1 與行動端 M1+M3 介面重構（`ADR-015`）。桌面端採 `55fr / 45fr` 雙欄科學儀表板（右欄黏滯常駐），並實作 `fitFormulaToContainer()` 讓長公式自動等比縮放完整呈現；行動端採 M1 行內摺疊範例/LaTeX 面板、`inputmode="decimal"` 數字鍵盤，並於底部導覽列上方常駐 M3 即時結果摘要條（支援即時重算、單鍵切換制度與點擊展開詳細結果滑出面板），`sw.js` 升級至 `plasma-calc-v6.9`。
 
 ---
 
 ## 六、 待辦事項與後續技術規劃（Roadmap & Backlog）
 
-1. **P2「自訂運算工作台（/builder）」桌面與行動端 UI/UX 重構**：
-   * 最佳化桌面端雙欄工作台配置與行動端公式建構器面板、工具列及即時預覽卡片操作流暢度。
-2. **CSS Design Token 一致性清理**：
+1. **CSS Design Token 一致性清理**：
    * 補齊 `css/lookup-equations.css` 未定義之 `--transition-fast`；收斂 `css/builder.css`、`css/builder-cards.css`、`css/components.css` 硬編碼 `#3b82f6` / `#a855f7` 至 `:root` 變數。
 3. **方程式速算庫導出功能（Export Capability）**：
    * 支援將當前方程式計算之所有輸入、輸出與數量級標尺數據，一鍵導出為純文字報告、JSON 結構化資料或 CSV 試算表。

@@ -87,6 +87,13 @@ const I18N = {
     sysSpace: "太空常用制 (Space)",
     sysSI: "國際單位制 (SI)",
     sysCGS: "高斯制 (CGS)",
+    builderPresetToggle: "範例",
+    builderDockReady: "待計算",
+    builderDockEmptySub: "點選範例或符號以開始計算",
+    builderDockError: "因次衝突",
+    builderDockExpand: "詳細",
+    builderDockCollapse: "收合",
+    builderMobileSummaryEmpty: "尚未選擇範例 · LaTeX",
 
     // 符號庫分類標籤與按鈕 (Categorized Pill Tabs)
     symTabConst: "物理常數 (Constants)",
@@ -257,6 +264,13 @@ const I18N = {
     sysSpace: "Space System",
     sysSI: "SI System",
     sysCGS: "Gaussian (CGS)",
+    builderPresetToggle: "Presets",
+    builderDockReady: "Ready",
+    builderDockEmptySub: "Pick a preset or symbol to compute",
+    builderDockError: "Dim Mismatch",
+    builderDockExpand: "Details",
+    builderDockCollapse: "Hide",
+    builderMobileSummaryEmpty: "No preset selected · LaTeX",
 
     // Symbol Library Tabs & Buttons
     symTabConst: "Constants",
